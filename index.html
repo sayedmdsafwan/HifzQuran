@@ -1,1 +1,327 @@
-﻿<!DOCTYPE html><html lang="en"><!--  Hafezi Quran: offline page-image reader in plain HTML, CSS and JavaScript.  Files: index.html and pages/002.webp to pages/611.webp--><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="Hafezi Quran"><meta name="theme-color" content="#0f6b4f"><meta name="description" content="Offline Hafezi Quran reader"><title>Hafezi Quran</title><style>/* Reset default spacing; padding counts inside width; no blue flash on tap. */*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}/* App fills the screen. The page itself never scrolls; inner areas do. dvh follows the mobile address bar. */html,body{width:100%;height:100%;height:100dvh;overflow:hidden;background:#f3efe6;color:#1d2b25;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}button,input{font:inherit}button{cursor:pointer}/* SHARED: full-screen views and safe-area handling for iPhone/WebView. */.v{display:none;position:fixed;inset:0;flex-direction:column;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}.v.on{display:flex}/* Green header bar: back button, centered title (cut with ... if too long). */.top{display:flex;align-items:center;gap:10px;min-height:48px;padding:0 10px;background:#0f6b4f;color:#fff;flex:none}.top b{flex:1;min-width:0;font-size:15px;font-weight:600;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.top button{background:none;border:0;color:#fff;font-size:22px;width:40px;height:40px;flex:none}/* Home menu and its cards. */#home{align-items:center;justify-content:center;padding:20px;gap:14px}#home h1{font-size:26px;color:#0f6b4f;margin-bottom:10px}.card{width:100%;max-width:380px;padding:18px;border:0;border-radius:14px;background:#fff;box-shadow:0 1px 4px #0002;font-size:18px;text-align:left;color:inherit}.card small{display:block;margin-top:4px;font-size:13px;color:#6a766f}.card:disabled{opacity:.45}.card:active:not(:disabled){background:#e4f1ec}/* Para/Page input form. */.box{padding:22px;display:flex;flex-direction:column;gap:14px;max-width:380px;width:100%;margin:0 auto}.box label{font-size:15px;display:flex;flex-direction:column;gap:6px}.box input,#q{font-size:18px;padding:12px;border:1px solid #c9d3cd;border-radius:10px;background:#fff;width:100%}.btn{padding:14px;border:0;border-radius:10px;background:#0f6b4f;color:#fff;font-size:18px}#err{color:#b3261e;font-size:14px;min-height:18px}/* Surah search box and scrollable result rows. */#q{margin:10px;width:calc(100% - 20px)}#sl{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch}.r{display:flex;justify-content:space-between;align-items:center;padding:13px 16px;border-bottom:1px solid #e2ddd0;background:#fff;font-size:16px;gap:12px}.r:active{background:#e4f1ec}.r i{font-style:normal;font-size:12px;color:#6a766f;white-space:nowrap}/* Reader screen. min-height:0 lets the page area scroll inside a flex column. */#reader{background:#fff;min-height:0}#sd{flex:1;min-height:0;overscroll-behavior:contain}/* FIXED-SIZE HEADER: the reader header is plain CSS px and is never scaled by page zoom (zoom only changes --pw, the page width). */.sd2{width:40px;flex:none;display:flex;align-items:center}.zc{justify-content:flex-end}.top .zc button{width:34px;height:34px;font-size:22px}#zv{min-width:48px;text-align:center;font-size:13px;cursor:pointer;user-select:none}/* DESKTOP ONLY: continuous vertical reading, centered page, natural browser/Ctrl+wheel zoom. */@media (hover:hover) and (pointer:fine) and (min-width:701px){ #sd{position:relative;display:block;overflow:auto;scroll-behavior:auto;overscroll-behavior:contain;overflow-anchor:none;cursor:grab;outline:none} #sd.grab{cursor:grabbing} .sd2{width:130px} /* --pw = page width in px (fit width, max 1000, times zoom). Gap between pages scales with it. */ .s{width:var(--pw,100%);aspect-ratio:1000 / 1447;min-height:0;display:flex;justify-content:center;align-items:flex-start;margin:0 auto calc(var(--pw,1000px)*.018);scroll-snap-align:none} .s img{display:block;width:100%;height:100%;object-fit:contain;user-select:none;-webkit-user-drag:none}}/* MOBILE ONLY: one full-screen page; RTL makes a right swipe advance to the next page. */@media (pointer:coarse), (max-width:700px){ #sd{display:flex;overflow-x:auto;overflow-y:hidden;direction:rtl;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;touch-action:pan-x} #sd::-webkit-scrollbar{display:none} .zc>*{display:none} .s{flex:0 0 100%;width:100%;height:100%;max-width:none;aspect-ratio:auto;min-height:0;margin:0;display:flex;align-items:center;justify-content:center;overflow:hidden;scroll-snap-align:center;scroll-snap-stop:always} .s img{display:block;width:112%;max-width:none;max-height:none;height:auto;aspect-ratio:1000/1620;object-fit:fill;flex-shrink:0}}/* RESPONSIVE 1: short screens (phone landscape, open keyboard) can scroll instead of cutting content.   Auto margins keep the home menu centered only when there is spare space. */#home{justify-content:flex-start;overflow-y:auto}#home>*{flex:none}#home h1{margin-top:auto;font-size:clamp(22px,7vw,30px)}#home>:last-child{margin-bottom:auto}.box{flex:1;min-height:0;overflow-y:auto}.box>*{flex:none}/* RESPONSIVE 2: keep content clear of a side notch in landscape. */.v{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}/* RESPONSIVE 3: on wide screens the search box and surah list stay a readable width. */#q{max-width:600px;margin:10px auto;flex:none}.r{width:100%;max-width:600px;margin:0 auto}/* RESPONSIVE 4: phone/tablet in landscape. Fitting the whole page by height makes text tiny,   so fit by width and let each page scroll up/down. Left/right swipe still changes page. */@media (orientation:landscape) and (pointer:coarse), (orientation:landscape) and (max-width:700px){ #sd{touch-action:pan-x pan-y} .s{align-items:flex-start;overflow-y:auto} .s img{width:100%;max-width:700px;max-height:none;height:auto}}/* QUICK JUMP: tap the reader title to go to another para/page without leaving the reader. */#ttl{cursor:pointer}#ttl::after{content:" ▾"}#jump{position:absolute;inset:0;z-index:5;display:flex;justify-content:center;align-items:flex-start;padding:60px 14px 14px;background:#0007}#jump[hidden]{display:none}#jump .box{flex:none;max-height:100%;max-width:340px;margin:0;background:#f3efe6;border-radius:14px}/* Large centered digits are easier to read; disabled controls look faded. */.box input{text-align:center;font-size:22px}.box input:disabled,.btn:disabled{opacity:.45}</style></head><body><!-- SCREEN 1: home menu (class "on" = visible) --><div id="home" class="v on">  <h1>Hafezi Quran</h1>  <button class="card" id="bGo">📖 Go to Para & Page</button>  <button class="card" id="bLast">🔖 Last Read Page<small id="lastTxt">Nothing read yet</small></button>  <button class="card" id="bSur">🔎 Find a Surah</button></div><!-- SCREEN 2: jump to a para and page --><div id="goto" class="v">  <div class="top"><button data-home>←</button><b>Go to Para & Page</b><span style="width:40px"></span></div>  <div class="box">    <label>Para number (1–30)<input id="iPara" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" autocomplete="off" enterkeyhint="next"></label>    <label>Page number <span id="hint" style="color:#6a766f;font-size:13px"></span><input id="iPage" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" autocomplete="off" enterkeyhint="go"></label>    <div id="err"></div>    <button class="btn" id="bOk">Go</button>  </div></div><!-- SCREEN 3: surah search; the list is built by JavaScript --><div id="surah" class="v">  <div class="top"><button data-home>←</button><b>Surah Search</b><span style="width:40px"></span></div>  <input id="q" placeholder="Enter surah name or number" autocomplete="off">  <div id="sl"></div></div><!-- SCREEN 4: reader; zoom buttons show on desktop only --><div id="reader" class="v">  <div class="top"><div class="sd2"><button id="bBack" aria-label="Back">←</button></div><b id="ttl" aria-live="polite" tabindex="0" title="Go to another page"></b><div class="sd2 zc"><button id="zO" aria-label="Zoom out" title="Zoom out (Ctrl -)">−</button><span id="zv" title="Reset zoom (Ctrl 0)">100%</span><button id="zI" aria-label="Zoom in" title="Zoom in (Ctrl +)">+</button></div></div>  <div id="sd" tabindex="0" aria-label="Quran pages"></div>  <!-- Quick jump popup (hidden until the title is tapped) -->  <div id="jump" hidden>    <div class="box">      <label>Para number (1–30)<input id="jPara" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" autocomplete="off" enterkeyhint="next"></label>      <label>Page number <span id="jHint" style="color:#6a766f;font-size:13px"></span><input id="jPage" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" autocomplete="off" enterkeyhint="go"></label>      <div id="jErr" style="color:#b3261e;font-size:14px"></div>      <button class="btn" id="jOk">Go</button>    </div>  </div></div><script>// ---------- SHARED DATA ----------// P0 = first image number, PN = last image number.const P0=2,PN=611;// Para starts: para 1 = 3; paras 2-28 step by 20; para 29 = 563; para 30 = 587.const PS=[3];for(let k=2;k<=28;k++)PS.push(3+20*(k-1));PS.push(563,587);// [English surah name, starting book page], index + 1 = surah number.const SUR="Al-Fatihah,2|Al-Baqarah,3|Aal-E-Imran,51|An-Nisa,78|Al-Ma'idah,107|Al-An'am,129|Al-A'raf,152|Al-Anfal,178|At-Tawbah,188|Yunus,209|Hud,222|Yusuf,236|Ar-Ra'd,250|Ibrahim,256|Al-Hijr,262|An-Nahl,268|Al-Isra,283|Al-Kahf,294|Maryam,306|Ta-Ha,313|Al-Anbiya,323|Al-Hajj,332|Al-Mu'minun,343|An-Nur,351|Al-Furqan,360|Ash-Shu'ara,367|An-Naml,377|Al-Qasas,386|Al-Ankabut,397|Ar-Rum,405|Luqman,412|As-Sajdah,416|Al-Ahzab,419|Saba,429|Fatir,435|Ya-Sin,441|As-Saffat,446|Sad,453|Az-Zumar,459|Ghafir,468|Fussilat,478|Ash-Shura,484|Az-Zukhruf,490|Ad-Dukhan,496|Al-Jathiyah,499|Al-Ahqaf,503|Muhammad,507|Al-Fath,512|Al-Hujurat,516|Qaf,519|Adh-Dhariyat,521|At-Tur,524|An-Najm,527|Al-Qamar,529|Ar-Rahman,532|Al-Waqi'ah,535|Al-Hadid,538|Al-Mujadilah,543|Al-Hashr,546|Al-Mumtahanah,550|As-Saff,552|Al-Jumu'ah,554|Al-Munafiqun,555|At-Taghabun,557|At-Talaq,559|At-Tahrim,561|Al-Mulk,563|Al-Qalam,565|Al-Haqqah,568|Al-Ma'arij,570|Nuh,572|Al-Jinn,574|Al-Muzzammil,577|Al-Muddaththir,579|Al-Qiyamah,581|Al-Insan,583|Al-Mursalat,585|An-Naba,587|An-Nazi'at,588|Abasa,590|At-Takwir,591|Al-Infitar,592|Al-Mutaffifin,593|Al-Inshiqaq,594|Al-Buruj,596|At-Tariq,597|Al-A'la,598|Al-Ghashiyah,598|Al-Fajr,599|Al-Balad,601|Ash-Shams,601|Al-Layl,602|Ad-Duha,603|Ash-Sharh,603|At-Tin,604|Al-Alaq,604|Al-Qadr,605|Al-Bayyinah,605|Az-Zalzalah,606|Al-Adiyat,606|Al-Qari'ah,607|At-Takathur,607|Al-Asr,608|Al-Humazah,608|Al-Fil,608|Quraysh,609|Al-Ma'un,609|Al-Kawthar,609|Al-Kafirun,609|An-Nasr,610|Al-Masad,610|Al-Ikhlas,610|Al-Falaq,611|An-Nas,611".split("|").map(s=>{const a=s.split(",");return[a[0],+a[1]]});// ---------- SHARED HELPERS ----------// Short form of getElementById.const $=id=>document.getElementById(id);// Which para holds page p: the last para whose start page is <= p.const paraOf=p=>{let k=1;for(let i=0;i<30;i++)if(PS[i]<=p)k=i+1;return k};// Page count of para k = next para start - this start (para 30 ends at PN).const paraLen=k=>(k===30?PN+1:PS[k])-PS[k-1];// Title text such as "Para 2 · Page 5". Pages before para 1 are Al-Fatihah.const label=p=>p<PS[0]?"Surah Al-Fatihah":"Para "+paraOf(p)+" · Page "+(p-PS[paraOf(p)-1]+1);// Show one screen and hide the others (every screen has class "v").// Leaving home also adds one history entry, so the phone/browser Back button returns home instead of closing the app.const show=id=>{if(id!=="home"&&$("home").classList.contains("on")){try{history.pushState({view:1},"")}catch(e){}}document.querySelectorAll(".v").forEach(v=>v.classList.toggle("on",v.id===id))};// The on-screen arrow uses the same history path as the hardware Back button.function goBack(){if(history.state&&history.state.view)history.back();else home()}// Keyboard: Esc or Backspace goes home. While typing in a box, Backspace still deletes text.// e.repeat is ignored so holding a key cannot go back twice.document.addEventListener("keydown",e=>{if(e.repeat||e.ctrlKey||e.altKey||e.metaKey||$("home").classList.contains("on"))return;if(e.key==="Escape"||(e.key==="Backspace"&&e.target.tagName!=="INPUT")){e.preventDefault();goBack()}});// Fires when Back is pressed.// If the quick jump popup is open, Back only closes it and the reader stays.let jumpTo=0;function hideJump(){$("jump").hidden=true;const p=jumpTo;jumpTo=0;if(p)open(p)}window.addEventListener("popstate",()=>{if($("jump").hidden)home();else hideJump()});// Safe storage wrapper: localStorage may be unavailable in file://, private mode or some WebViews.const LS={get(){try{return +localStorage.getItem("hq_last")||0}catch(e){return 0}},set(p){try{localStorage.setItem("hq_last",p)}catch(e){}}};// Touch device or narrow window = mobile layout. Must match the CSS media query.const isMobile=()=>matchMedia("(pointer:coarse), (max-width:700px)").matches;// ---------- IMAGE SOURCE: THE ONLY PLACE TO CHANGE IMAGE STORAGE ----------// Page 2 becomes "pages/002.webp". The path is relative, so it works on GitHub Pages and in Android assets.// File names are case-sensitive on both.function getPageSrc(p){return "pages/"+String(p).padStart(3,"0")+".webp"}// ---------- HOME ----------// Open home: enable "Last Read" only if a page was saved.function home(){cancelAnimationFrame(raf);raf=0;clearTimeout(tm);tm=0;opening=0;const l=LS.get();$("bLast").disabled=!l;$("lastTxt").textContent=l?label(l):"Nothing read yet";show("home")}// Every header back arrow marked data-home.document.querySelectorAll("[data-home]").forEach(b=>b.onclick=goBack);// ---------- SHARED READER + LAZY LOADING ----------// build() creates lightweight page holders once. fill() decodes only nearby images and unloads distant ones.// sd = page scroll area, cur = current page, ready = page boxes created,// raf/tm = timers that stop the scroll handler running too often.const sd=$("sd");let cur=P0,ready=false,raf=0,tm=0,opening=0;// Create one empty box per page, only once (added together for speed).function build(){if(ready)return;ready=true;const f=document.createDocumentFragment();for(let p=P0;p<=PN;p++){const d=document.createElement("div");d.className="s";d.dataset.p=p;f.appendChild(d)}sd.appendChild(f)}// Desktop: distance from the top of one page to the next.function stride(){const ch=sd.children;return ch.length>1?ch[1].offsetTop-ch[0].offsetTop:ch[0].offsetHeight}// Desktop: [first, last] page visible on screen.function vis(){const s=stride()||1,t=sd.scrollTop,b=t+sd.clientHeight;return[Math.max(P0,Math.min(PN,P0+Math.floor(t/s))),Math.max(P0,Math.min(PN,P0+Math.floor(b/s)))]}// Lazy loading saves memory: load images 3 pages around the visible ones,// remove images more than 5 pages away.function fill(c){const ch=sd.children;let lo=c,hi=c;if(!isMobile()){const v=vis();lo=v[0];hi=v[1]}for(let p=Math.max(P0,lo-3);p<=Math.min(PN,hi+3);p++){const d=ch[p-P0];if(!d.firstElementChild){const i=new Image();i.decoding="async";i.loading="eager";i.draggable=false;i.src=getPageSrc(p);i.alt="Quran page "+p;d.appendChild(i)}}for(let k=0;k<ch.length;k++){const p=k+P0;if((p<lo-5||p>hi+5)&&ch[k].firstElementChild)ch[k].replaceChildren()}}// Binary search for the page at the middle of the screen.function currentDesktopPage(){const mid=sd.scrollTop+sd.clientHeight/2;let lo=0,hi=sd.children.length-1;while(lo<hi){const m=(lo+hi)>>1;const el=sd.children[m];if(el.offsetTop+el.offsetHeight/2<mid)lo=m+1;else hi=m}return P0+lo}// Mobile: page = horizontal scroll / screen width (negative in RTL, so use abs).function visiblePage(){if(isMobile()){const w=sd.getBoundingClientRect().width||sd.clientWidth;return P0+Math.round(Math.abs(sd.scrollLeft)/Math.max(1,w))}return currentDesktopPage()}function open(p){p=Math.max(P0,Math.min(PN,p));cancelAnimationFrame(raf);raf=0;clearTimeout(tm);tm=0;opening=1;build();show("reader");if(!isMobile())applyZoom();cur=p;fill(p);upd(p);requestAnimationFrame(()=>{const target=sd.children[p-P0];if(isMobile()){sd.style.scrollSnapType="none";target.scrollIntoView({inline:"center",block:"nearest",behavior:"instant"});if(Math.abs(sd.scrollLeft)<1&&p>P0){const w=sd.getBoundingClientRect().width||sd.clientWidth;sd.scrollLeft=-(p-P0)*w}requestAnimationFrame(()=>{sd.style.scrollSnapType="";fill(p);setTimeout(()=>{opening=0},180)})}else{sd.scrollTop=target.offsetTop;fill(p);opening=0}})}// Update the title and save as last read.function upd(p){if(p<P0||p>PN)return;cur=p;$("ttl").textContent=label(p);LS.set(p)}// While scrolling: update title once per frame. 140ms after scrolling stops: save the page.sd.addEventListener("scroll",()=>{if(opening||!$("reader").classList.contains("on"))return;if(!raf)raf=requestAnimationFrame(()=>{raf=0;if(opening||!$("reader").classList.contains("on"))return;const p=visiblePage();if(p!==cur&&p>=P0&&p<=PN){fill(p);$("ttl").textContent=label(p)}});clearTimeout(tm);tm=setTimeout(()=>{if(opening||!$("reader").classList.contains("on"))return;const p=visiblePage();if(p>=P0&&p<=PN){fill(p);upd(p)}},140)},{passive:true});$("bBack").onclick=goBack;// ---------- DESKTOP PDF-VIEWER BEHAVIOUR ----------// Zoom changes only the page width (--pw); the header stays a fixed size.// Ctrl +/-/0, Ctrl+wheel and trackpad pinch zoom the pages. Arrows/PageUp/PageDown/Space/Home/End scroll like a PDF viewer.// Left/Right arrow = previous/next page (when zoomed in wider than the window they pan sideways instead). Drag with the mouse to pan.// Current zoom, its limits and the fixed steps used by + / - .const ZMIN=.25,ZMAX=4;// Start with the zoom saved last time (100% if nothing valid is saved or storage is blocked).let zoom=1;try{const z=+localStorage.getItem("hq_zoom");if(z>=ZMIN&&z<=ZMAX)zoom=z}catch(e){}const ZSTEPS=[.25,.33,.5,.67,.75,.9,1,1.1,1.25,1.5,1.75,2,2.5,3,4];// True only when the reader is open in desktop layout.const readerOn=()=>$("reader").classList.contains("on")&&$("jump").hidden&&!isMobile();// Page width = fit width (max 1000px) x zoom.function applyZoom(){sd.style.setProperty("--pw",Math.round(Math.min(1000,sd.clientWidth)*zoom)+"px");$("zv").textContent=Math.round(zoom*100)+"%"}// Zoom while keeping the point (ax, ay), e.g. under the mouse, in the same place.function setZoom(nz,ax,ay){nz=Math.max(ZMIN,Math.min(ZMAX,nz));if(Math.abs(nz-zoom)<1e-4)return;if(ax==null){ax=sd.clientWidth/2;ay=sd.clientHeight/2}const fx=(sd.scrollLeft+ax)/sd.scrollWidth,fy=(sd.scrollTop+ay)/sd.scrollHeight;zoom=nz;try{localStorage.setItem("hq_zoom",zoom)}catch(e){}applyZoom();sd.scrollLeft=fx*sd.scrollWidth-ax;sd.scrollTop=fy*sd.scrollHeight-ay;const p=currentDesktopPage();fill(p);upd(p)}// Go to the next (d>0) or previous zoom step.function zoomStep(d){const z=d>0?ZSTEPS.find(v=>v>zoom+.001):[...ZSTEPS].reverse().find(v=>v<zoom-.001);setZoom(z||(d>0?ZMAX:ZMIN))}// Jump one page forward/back. Going back from mid-page first returns to its top.function goPage(d){const s=stride(),i=Math.floor((sd.scrollTop+2)/s),off=sd.scrollTop-i*s;let n=d>0?i+1:(off>4?i:i-1);n=Math.max(0,Math.min(sd.children.length-1,n));sd.scrollTop=n*s;fill(P0+n)}// Zoom buttons; clicking the percentage resets to 100%.$("zO").onclick=()=>zoomStep(-1);$("zI").onclick=()=>zoomStep(1);$("zv").onclick=()=>setZoom(1);// Ctrl + wheel (or trackpad pinch) zooms the pages, not the whole website.document.addEventListener("wheel",e=>{if(!e.ctrlKey||!readerOn())return;e.preventDefault();const r=sd.getBoundingClientRect();const ax=Math.max(0,Math.min(r.width,e.clientX-r.left)),ay=Math.max(0,Math.min(r.height,e.clientY-r.top));setZoom(zoom*Math.exp(-e.deltaY*(e.deltaMode?.05:.0025)),ax,ay)},{passive:false});// Keyboard shortcuts, like a PDF viewer.document.addEventListener("keydown",e=>{if(!readerOn())return;const k=e.key,mod=e.ctrlKey||e.metaKey; if(mod&&(k==="+"||k==="=")){e.preventDefault();return zoomStep(1)} if(mod&&(k==="-"||k==="_")){e.preventDefault();return zoomStep(-1)} if(mod&&k==="0"){e.preventDefault();return setZoom(1)} if(e.altKey||(mod&&k!=="Home"&&k!=="End"))return; const hs=sd.scrollWidth>sd.clientWidth+1; switch(k){  case"ArrowDown":sd.scrollBy(0,60);break;  case"ArrowUp":sd.scrollBy(0,-60);break;  case"PageDown":sd.scrollBy({top:sd.clientHeight*.9,behavior:"smooth"});break;  case"PageUp":sd.scrollBy({top:-sd.clientHeight*.9,behavior:"smooth"});break;  case" ":sd.scrollBy({top:(e.shiftKey?-1:1)*sd.clientHeight*.9,behavior:"smooth"});break;  case"Home":sd.scrollTop=0;break;  case"End":sd.scrollTop=sd.scrollHeight;break;  case"ArrowRight":if(hs)sd.scrollBy(60,0);else goPage(1);break;  case"ArrowLeft":if(hs)sd.scrollBy(-60,0);else goPage(-1);break;  default:return} e.preventDefault()});// Mouse drag to pan: remember start point, then move the scroll by the mouse distance.// Clicks on the scrollbar are ignored.let drag=null;sd.addEventListener("mousedown",e=>{if(isMobile()||e.button!==0)return;const r=sd.getBoundingClientRect();if(e.clientX-r.left>=sd.clientWidth||e.clientY-r.top>=sd.clientHeight)return;drag={x:e.clientX,y:e.clientY,l:sd.scrollLeft,t:sd.scrollTop};sd.classList.add("grab");e.preventDefault()});window.addEventListener("mousemove",e=>{if(!drag)return;sd.scrollLeft=drag.l-(e.clientX-drag.x);sd.scrollTop=drag.t-(e.clientY-drag.y)});const endDrag=()=>{drag=null;sd.classList.remove("grab")};window.addEventListener("mouseup",endDrag);window.addEventListener("blur",endDrag);// Rotation or window resize changes page sizes.// Mobile: scroll back to the same page. Desktop: recalculate the width (and restore the page if we just came from mobile layout).let wasMobile=isMobile();window.addEventListener("resize",()=>{const m=isMobile(),switched=m!==wasMobile;wasMobile=m;if(!$("reader").classList.contains("on"))return;if(m){sd.children[cur-P0].scrollIntoView({inline:"center",block:"nearest"});fill(cur)}else{applyZoom();if(switched)sd.scrollTop=sd.children[cur-P0].offsetTop;fill(currentDesktopPage())}});// ---------- SMART INPUTS (used by both Para/Page forms) ----------// Blocks impossible numbers while typing, shows the valid range, and enables Go only when both values are valid.function smartForm(para,page,hint,btn,err){ // Page range of the chosen para as [lowest, highest], or null if no para yet. Para 1 starts at page 0. const range=()=>{const k=+para.value;return para.value&&k>=1&&k<=30?[k===1?0:1,paraLen(k)]:null}; // Update placeholder, hint and button states. const refresh=()=>{const r=range();page.disabled=!r;hint.textContent=r?"("+r[0]+"–"+r[1]+")":"(choose para first)";page.placeholder=r?r[0]+"–"+r[1]:"";  // A page kept from another para may not exist in this one, so clear it.  if(page.value&&(!r||+page.value<r[0]||+page.value>r[1]))page.value="";  para.dataset.ok=para.value;page.dataset.ok=page.value;btn.disabled=!r||page.value===""}; // Keep digits only. If the number is out of range, restore the previous value and explain why. const guard=(el,lo,hi)=>{let v=el.value.replace(/\D/g,"");if(v!=="")v=String(+v);const bad=v!==""&&(+v<lo||+v>hi);el.value=bad?el.dataset.ok||"":v;err.textContent=bad?"Allowed: "+lo+" to "+hi:""}; para.placeholder="1–30"; para.oninput=()=>{guard(para,1,30);refresh()}; page.oninput=()=>{const r=range();if(r)guard(page,r[0],r[1]);refresh()}; // Enter on para moves to the page box. para.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();if(range())page.focus()}}; // Selecting the old number lets the user simply type over it. para.onfocus=()=>para.select();page.onfocus=()=>page.select(); refresh();return refresh}const refreshGoto=smartForm($("iPara"),$("iPage"),$("hint"),$("bOk"),$("err"));const refreshJump=smartForm($("jPara"),$("jPage"),$("jHint"),$("jOk"),$("jErr"));// ---------- QUICK JUMP INSIDE THE READER ----------// Open the popup with the current para filled in. The history entry lets Back close it.function showJump(){$("jPara").value=paraOf(cur);$("jPage").value="";$("jErr").textContent="";refreshJump();$("jump").hidden=false;try{history.pushState({view:1,jump:1},"")}catch(e){}$("jPage").focus()}// Close by removing that history entry (popstate then hides the popup).function closeJump(){if(history.state&&history.state.jump)history.back();else hideJump()}// Validate, remember the target page, then close. The jump happens after the popup closes.function submitJump(){const k=+$("jPara").value,v=$("jPage").value.trim(),n=+v,lo=k===1?0:1; if(!(Number.isInteger(k)&&k>=1&&k<=30))return $("jErr").textContent="Enter a para number from 1 to 30"; if(v===""||!(Number.isInteger(n)&&n>=lo&&n<=paraLen(k)))return $("jErr").textContent="Enter a page from "+lo+" to "+paraLen(k)+" for Para "+k; jumpTo=PS[k-1]+n-1;closeJump()}$("ttl").onclick=showJump;$("ttl").onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();showJump()}};$("jOk").onclick=submitJump;$("jPage").onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();submitJump()}};// Tapping the dark area outside the box closes the popup.$("jump").onclick=e=>{if(e.target===$("jump"))closeJump()};// ---------- GO TO PAGE ----------// Open the form and clear old errors.$("bGo").onclick=()=>{$("err").textContent="";refreshGoto();show("goto");$("iPara").focus()};// Validate input, then convert para + page to the image number.$("bOk").onclick=()=>{const k=+$("iPara").value,n=+$("iPage").value,lo=k===1?0:1;if(!(k>=1&&k<=30))return $("err").textContent="Enter a para number from 1 to 30";if($("iPage").value.trim()===""||!(n>=lo&&n<=paraLen(k)))return $("err").textContent="Enter a page from "+lo+" to "+paraLen(k)+" for Para "+k;open(PS[k-1]+n-1)};// Enter key works like the Go button.$("iPage").onkeydown=e=>{if(e.key==="Enter")$("bOk").click()};// ---------- LAST READ ----------// Reopen the saved page.$("bLast").onclick=()=>{const l=LS.get();if(l)open(l)};// ---------- SURAH SEARCH ----------// Build the surah list, filtered by part of the name or exact number.function list(filter){const q=filter.trim().toLowerCase();const h=SUR.map((s,i)=>[s,i+1]).filter(([s,n])=>!q||s[0].toLowerCase().includes(q)||String(n)===q).map(([s,n])=>'<div class="r" data-p="'+s[1]+'"><span>'+n+'. '+s[0]+'</span><i>'+label(s[1])+'</i></div>').join("");$("sl").innerHTML=h||'<div class="r">No results found</div>'}// Open search, filter while typing, tap a row to open that surah.$("bSur").onclick=()=>{$("q").value="";list("");show("surah")};$("q").oninput=e=>list(e.target.value);$("sl").onclick=e=>{const r=e.target.closest(".r");if(r&&r.dataset.p)open(+r.dataset.p)};// Start the app on the home screen.home();</script></body></html>
+<!DOCTYPE html>
+<html lang="en">
+<!--
+  Hafezi Quran: offline page-image reader in plain HTML, CSS and JavaScript.
+  Files: index.html and pages/002.webp to pages/611.webp
+-->
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Hafezi Quran">
+<meta name="theme-color" content="#0f6b4f">
+<meta name="description" content="Offline Hafezi Quran reader">
+<title>Hafezi Quran</title>
+<style>
+/* Reset default spacing; padding counts inside width; no blue flash on tap. */
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+/* App fills the screen. The page itself never scrolls; inner areas do. dvh follows the mobile address bar. */
+html,body{width:100%;height:100%;height:100dvh;overflow:hidden;background:#f3efe6;color:#1d2b25;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+button,input{font:inherit}
+button{cursor:pointer}
+/* SHARED: full-screen views and safe-area handling for iPhone/WebView. */
+.v{display:none;position:fixed;inset:0;flex-direction:column;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
+.v.on{display:flex}
+/* Green header bar: back button, centered title (cut with ... if too long). */
+.top{display:flex;align-items:center;gap:10px;min-height:48px;padding:0 10px;background:#0f6b4f;color:#fff;flex:none}
+.top b{flex:1;min-width:0;font-size:15px;font-weight:600;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top button{background:none;border:0;color:#fff;font-size:22px;width:40px;height:40px;flex:none}
+/* Home menu and its cards. */
+#home{align-items:center;justify-content:center;padding:20px;gap:14px}
+#home h1{font-size:26px;color:#0f6b4f;margin-bottom:10px}
+.card{width:100%;max-width:380px;padding:18px;border:0;border-radius:14px;background:#fff;box-shadow:0 1px 4px #0002;font-size:18px;text-align:left;color:inherit}
+.card small{display:block;margin-top:4px;font-size:13px;color:#6a766f}
+.card:disabled{opacity:.45}
+.card:active:not(:disabled){background:#e4f1ec}
+/* Para/Page input form. */
+.box{padding:22px;display:flex;flex-direction:column;gap:14px;max-width:380px;width:100%;margin:0 auto}
+.box label{font-size:15px;display:flex;flex-direction:column;gap:6px}
+.box input{font-size:18px;padding:12px;border:1px solid #c9d3cd;border-radius:10px;background:#fff;width:100%}
+.btn{padding:14px;border:0;border-radius:10px;background:#0f6b4f;color:#fff;font-size:18px}
+#err{color:#b3261e;font-size:14px;min-height:18px}
+/* Para list and scrollable rows. */
+#sl{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.r{display:flex;justify-content:space-between;align-items:center;padding:13px 16px;border-bottom:1px solid #e2ddd0;background:#fff;font-size:16px;gap:12px}
+.r:active{background:#e4f1ec}
+.r i{font-style:normal;font-size:12px;color:#6a766f;white-space:nowrap}
+/* Reader screen. min-height:0 lets the page area scroll inside a flex column. */
+#reader{background:#fff;min-height:0}
+#sd{flex:1;min-height:0;overscroll-behavior:contain}
+/* FIXED-SIZE HEADER: the reader header is plain CSS px and is never scaled by page zoom (zoom only changes --pw, the page width). */
+.sd2{width:40px;flex:none;display:flex;align-items:center}
+.zc{justify-content:flex-end}
+.top .zc button{width:34px;height:34px;font-size:22px}
+#zv{min-width:48px;text-align:center;font-size:13px;cursor:pointer;user-select:none}
+/* DESKTOP ONLY: continuous vertical reading, centered page, natural browser/Ctrl+wheel zoom. */
+@media (hover:hover) and (pointer:fine) and (min-width:701px){
+ #sd{position:relative;display:block;overflow:auto;scroll-behavior:auto;overscroll-behavior:contain;overflow-anchor:none;cursor:grab;outline:none}
+ #sd.grab{cursor:grabbing}
+ .sd2{width:130px}
+ /* --pw = page width in px (fit width, max 1000, times zoom). Gap between pages scales with it. */
+ .s{width:var(--pw,100%);aspect-ratio:1000 / 1447;min-height:0;display:flex;justify-content:center;align-items:flex-start;margin:0 auto calc(var(--pw,1000px)*.018);scroll-snap-align:none}
+ .s img{display:block;width:100%;height:100%;object-fit:contain;user-select:none;-webkit-user-drag:none}
+}
+/* MOBILE ONLY: one full-screen page; RTL makes a right swipe advance to the next page. */
+@media (pointer:coarse), (max-width:700px){
+ #sd{display:flex;overflow-x:auto;overflow-y:hidden;direction:rtl;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;touch-action:pan-x}
+ #sd::-webkit-scrollbar{display:none}
+ .zc>*{display:none}
+ .s{flex:0 0 100%;width:100%;height:100%;max-width:none;aspect-ratio:auto;min-height:0;margin:0;display:flex;align-items:center;justify-content:center;overflow:hidden;scroll-snap-align:center;scroll-snap-stop:always}
+ .s img{display:block;width:112%;max-width:none;max-height:none;height:auto;aspect-ratio:1000/1620;object-fit:fill;flex-shrink:0}
+}
+/* RESPONSIVE 1: short screens (phone landscape, open keyboard) can scroll instead of cutting content.
+   Auto margins keep the home menu centered only when there is spare space. */
+#home{justify-content:flex-start;overflow-y:auto}
+#home>*{flex:none}
+#home h1{margin-top:auto;font-size:clamp(22px,7vw,30px)}
+#home>:last-child{margin-bottom:auto}
+.box{flex:1;min-height:0;overflow-y:auto}
+.box>*{flex:none}
+/* RESPONSIVE 2: keep content clear of a side notch in landscape. */
+.v{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
+/* RESPONSIVE 3: on wide screens the para list stays a readable width. */
+.r{width:100%;max-width:600px;margin:0 auto}
+/* RESPONSIVE 4: phone/tablet in landscape. Fitting the whole page by height makes text tiny,
+   so fit by width and let each page scroll up/down. Left/right swipe still changes page. */
+@media (orientation:landscape) and (pointer:coarse), (orientation:landscape) and (max-width:700px){
+ #sd{touch-action:pan-x pan-y}
+ .s{align-items:flex-start;overflow-y:auto}
+ .s img{width:100%;max-width:700px;max-height:none;height:auto}
+}
+/* QUICK JUMP: tap the reader title to go to another para/page without leaving the reader. */
+#ttl{cursor:pointer}
+#ttl::after{content:" ▾"}
+#jump{position:absolute;inset:0;z-index:5;display:flex;justify-content:center;align-items:flex-start;padding:60px 14px 14px;background:#0007}
+#jump[hidden]{display:none}
+#jump .box{flex:none;max-height:100%;max-width:340px;margin:0;background:#f3efe6;border-radius:14px}
+/* Large centered digits are easier to read; disabled controls look faded. */
+.box input{text-align:center;font-size:22px}
+.box input:disabled,.btn:disabled{opacity:.45}
+</style>
+</head>
+<body>
+
+<!-- SCREEN 1: home menu (class "on" = visible) -->
+<div id="home" class="v on">
+  <h1>Hafezi Quran</h1>
+  <button class="card" id="bGo">📖 Go to Para & Page</button>
+  <button class="card" id="bLast">🔖 Last Read Page<small id="lastTxt">Nothing read yet</small></button>
+  <button class="card" id="bPar">📚 Paras</button>
+</div>
+
+<!-- SCREEN 2: jump to a para and page -->
+<div id="goto" class="v">
+  <div class="top"><button data-home>←</button><b>Go to Para & Page</b><span style="width:40px"></span></div>
+  <div class="box">
+    <label>Para number (1–30)<input id="iPara" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" autocomplete="off" enterkeyhint="next"></label>
+    <label>Page number <span id="hint" style="color:#6a766f;font-size:13px"></span><input id="iPage" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" autocomplete="off" enterkeyhint="go"></label>
+    <div id="err"></div>
+    <button class="btn" id="bOk">Go</button>
+  </div>
+</div>
+
+<!-- SCREEN 3: para list (1-30); the list is built by JavaScript -->
+<div id="paras" class="v">
+  <div class="top"><button data-home>←</button><b>Paras</b><span style="width:40px"></span></div>
+  <div id="sl"></div>
+</div>
+
+<!-- SCREEN 4: reader; zoom buttons show on desktop only -->
+<div id="reader" class="v">
+  <div class="top"><div class="sd2"><button id="bBack" aria-label="Back">←</button></div><b id="ttl" aria-live="polite" tabindex="0" title="Go to another page"></b><div class="sd2 zc"><button id="zO" aria-label="Zoom out" title="Zoom out (Ctrl -)">−</button><span id="zv" title="Reset zoom (Ctrl 0)">100%</span><button id="zI" aria-label="Zoom in" title="Zoom in (Ctrl +)">+</button></div></div>
+  <div id="sd" tabindex="0" aria-label="Quran pages"></div>
+  <!-- Quick jump popup (hidden until the title is tapped) -->
+  <div id="jump" hidden>
+    <div class="box">
+      <label>Para number (1–30)<input id="jPara" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" autocomplete="off" enterkeyhint="next"></label>
+      <label>Page number <span id="jHint" style="color:#6a766f;font-size:13px"></span><input id="jPage" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" autocomplete="off" enterkeyhint="go"></label>
+      <div id="jErr" style="color:#b3261e;font-size:14px"></div>
+      <button class="btn" id="jOk">Go</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ---------- SHARED DATA ----------
+// P0 = first image number, PN = last image number.
+const P0=2,PN=611;
+// Para starts: para 1 = 3; paras 2-28 step by 20; para 29 = 563; para 30 = 587.
+const PS=[3];for(let k=2;k<=28;k++)PS.push(3+20*(k-1));PS.push(563,587);
+
+// ---------- SHARED HELPERS ----------
+// Short form of getElementById.
+const $=id=>document.getElementById(id);
+// Which para holds page p: the last para whose start page is <= p.
+const paraOf=p=>{let k=1;for(let i=0;i<30;i++)if(PS[i]<=p)k=i+1;return k};
+// Page count of para k = next para start - this start (para 30 ends at PN).
+const paraLen=k=>(k===30?PN+1:PS[k])-PS[k-1];
+// Title text such as "Para 2 · Page 5". Pages before para 1 are Al-Fatihah.
+const label=p=>p<PS[0]?"Surah Al-Fatihah":"Para "+paraOf(p)+" · Page "+(p-PS[paraOf(p)-1]+1);
+// Show one screen and hide the others (every screen has class "v").
+// Leaving home also adds one history entry, so the phone/browser Back button returns home instead of closing the app.
+const show=id=>{if(id!=="home"&&$("home").classList.contains("on")){try{history.pushState({view:1},"")}catch(e){}}document.querySelectorAll(".v").forEach(v=>v.classList.toggle("on",v.id===id))};
+// The on-screen arrow uses the same history path as the hardware Back button.
+function goBack(){if(history.state&&history.state.view)history.back();else home()}
+// Keyboard: Esc or Backspace goes home. While typing in a box, Backspace still deletes text.
+// e.repeat is ignored so holding a key cannot go back twice.
+document.addEventListener("keydown",e=>{if(e.repeat||e.ctrlKey||e.altKey||e.metaKey||$("home").classList.contains("on"))return;if(e.key==="Escape"||(e.key==="Backspace"&&e.target.tagName!=="INPUT")){e.preventDefault();goBack()}});
+// Fires when Back is pressed.
+// If the quick jump popup is open, Back only closes it and the reader stays.
+let jumpTo=0;
+function hideJump(){$("jump").hidden=true;const p=jumpTo;jumpTo=0;if(p)open(p)}
+window.addEventListener("popstate",()=>{if($("jump").hidden)home();else hideJump()});
+// Safe storage wrapper: localStorage may be unavailable in file://, private mode or some WebViews.
+const LS={get(){try{return +localStorage.getItem("hq_last")||0}catch(e){return 0}},set(p){try{localStorage.setItem("hq_last",p)}catch(e){}}};
+// Touch device or narrow window = mobile layout. Must match the CSS media query.
+const isMobile=()=>matchMedia("(pointer:coarse), (max-width:700px)").matches;
+
+// ---------- IMAGE SOURCE: THE ONLY PLACE TO CHANGE IMAGE STORAGE ----------
+// Page 2 becomes "pages/002.webp". The path is relative, so it works on GitHub Pages and in Android assets.
+// File names are case-sensitive on both.
+function getPageSrc(p){return "pages/"+String(p).padStart(3,"0")+".webp"}
+
+// ---------- HOME ----------
+// Open home: enable "Last Read" only if a page was saved.
+function home(){cancelAnimationFrame(raf);raf=0;clearTimeout(tm);tm=0;opening=0;const l=LS.get();$("bLast").disabled=!l;$("lastTxt").textContent=l?label(l):"Nothing read yet";show("home")}
+// Every header back arrow marked data-home.
+document.querySelectorAll("[data-home]").forEach(b=>b.onclick=goBack);
+
+// ---------- SHARED READER + LAZY LOADING ----------
+// build() creates lightweight page holders once. fill() decodes only nearby images and unloads distant ones.
+// sd = page scroll area, cur = current page, ready = page boxes created,
+// raf/tm = timers that stop the scroll handler running too often.
+const sd=$("sd");let cur=P0,ready=false,raf=0,tm=0,opening=0;
+// Create one empty box per page, only once (added together for speed).
+function build(){if(ready)return;ready=true;const f=document.createDocumentFragment();for(let p=P0;p<=PN;p++){const d=document.createElement("div");d.className="s";d.dataset.p=p;f.appendChild(d)}sd.appendChild(f)}
+// Desktop: distance from the top of one page to the next.
+function stride(){const ch=sd.children;return ch.length>1?ch[1].offsetTop-ch[0].offsetTop:ch[0].offsetHeight}
+// Desktop: [first, last] page visible on screen.
+function vis(){const s=stride()||1,t=sd.scrollTop,b=t+sd.clientHeight;return[Math.max(P0,Math.min(PN,P0+Math.floor(t/s))),Math.max(P0,Math.min(PN,P0+Math.floor(b/s)))]}
+// Lazy loading saves memory: load images 3 pages around the visible ones,
+// remove images more than 5 pages away.
+function fill(c){const ch=sd.children;let lo=c,hi=c;if(!isMobile()){const v=vis();lo=v[0];hi=v[1]}for(let p=Math.max(P0,lo-3);p<=Math.min(PN,hi+3);p++){const d=ch[p-P0];if(!d.firstElementChild){const i=new Image();i.decoding="async";i.loading="eager";i.draggable=false;i.src=getPageSrc(p);i.alt="Quran page "+p;d.appendChild(i)}}for(let k=0;k<ch.length;k++){const p=k+P0;if((p<lo-5||p>hi+5)&&ch[k].firstElementChild)ch[k].replaceChildren()}}
+// Binary search for the page at the middle of the screen.
+function currentDesktopPage(){const mid=sd.scrollTop+sd.clientHeight/2;let lo=0,hi=sd.children.length-1;while(lo<hi){const m=(lo+hi)>>1;const el=sd.children[m];if(el.offsetTop+el.offsetHeight/2<mid)lo=m+1;else hi=m}return P0+lo}
+// Mobile: page = horizontal scroll / screen width (negative in RTL, so use abs).
+function visiblePage(){if(isMobile()){const w=sd.getBoundingClientRect().width||sd.clientWidth;return P0+Math.round(Math.abs(sd.scrollLeft)/Math.max(1,w))}return currentDesktopPage()}
+function open(p){p=Math.max(P0,Math.min(PN,p));cancelAnimationFrame(raf);raf=0;clearTimeout(tm);tm=0;opening=1;build();show("reader");if(!isMobile())applyZoom();cur=p;fill(p);upd(p);requestAnimationFrame(()=>{const target=sd.children[p-P0];if(isMobile()){sd.style.scrollSnapType="none";target.scrollIntoView({inline:"center",block:"nearest",behavior:"instant"});if(Math.abs(sd.scrollLeft)<1&&p>P0){const w=sd.getBoundingClientRect().width||sd.clientWidth;sd.scrollLeft=-(p-P0)*w}requestAnimationFrame(()=>{sd.style.scrollSnapType="";fill(p);setTimeout(()=>{opening=0},180)})}else{sd.scrollTop=target.offsetTop;fill(p);opening=0}})}
+// Update the title and save as last read.
+function upd(p){if(p<P0||p>PN)return;cur=p;$("ttl").textContent=label(p);LS.set(p)}
+// While scrolling: update title once per frame. 140ms after scrolling stops: save the page.
+sd.addEventListener("scroll",()=>{if(opening||!$("reader").classList.contains("on"))return;if(!raf)raf=requestAnimationFrame(()=>{raf=0;if(opening||!$("reader").classList.contains("on"))return;const p=visiblePage();if(p!==cur&&p>=P0&&p<=PN){fill(p);$("ttl").textContent=label(p)}});clearTimeout(tm);tm=setTimeout(()=>{if(opening||!$("reader").classList.contains("on"))return;const p=visiblePage();if(p>=P0&&p<=PN){fill(p);upd(p)}},140)},{passive:true});
+$("bBack").onclick=goBack;
+// ---------- DESKTOP PDF-VIEWER BEHAVIOUR ----------
+// Zoom changes only the page width (--pw); the header stays a fixed size.
+// Ctrl +/-/0, Ctrl+wheel and trackpad pinch zoom the pages. Arrows/PageUp/PageDown/Space/Home/End scroll like a PDF viewer.
+// Left/Right arrow = previous/next page (when zoomed in wider than the window they pan sideways instead). Drag with the mouse to pan.
+// Current zoom, its limits and the fixed steps used by + / - .
+const ZMIN=.25,ZMAX=4;
+// Start with the zoom saved last time (100% if nothing valid is saved or storage is blocked).
+let zoom=1;try{const z=+localStorage.getItem("hq_zoom");if(z>=ZMIN&&z<=ZMAX)zoom=z}catch(e){}
+const ZSTEPS=[.25,.33,.5,.67,.75,.9,1,1.1,1.25,1.5,1.75,2,2.5,3,4];
+// True only when the reader is open in desktop layout.
+const readerOn=()=>$("reader").classList.contains("on")&&$("jump").hidden&&!isMobile();
+// Page width = fit width (max 1000px) x zoom.
+function applyZoom(){sd.style.setProperty("--pw",Math.round(Math.min(1000,sd.clientWidth)*zoom)+"px");$("zv").textContent=Math.round(zoom*100)+"%"}
+// Zoom while keeping the point (ax, ay), e.g. under the mouse, in the same place.
+function setZoom(nz,ax,ay){nz=Math.max(ZMIN,Math.min(ZMAX,nz));if(Math.abs(nz-zoom)<1e-4)return;if(ax==null){ax=sd.clientWidth/2;ay=sd.clientHeight/2}const fx=(sd.scrollLeft+ax)/sd.scrollWidth,fy=(sd.scrollTop+ay)/sd.scrollHeight;zoom=nz;try{localStorage.setItem("hq_zoom",zoom)}catch(e){}applyZoom();sd.scrollLeft=fx*sd.scrollWidth-ax;sd.scrollTop=fy*sd.scrollHeight-ay;const p=currentDesktopPage();fill(p);upd(p)}
+// Go to the next (d>0) or previous zoom step.
+function zoomStep(d){const z=d>0?ZSTEPS.find(v=>v>zoom+.001):[...ZSTEPS].reverse().find(v=>v<zoom-.001);setZoom(z||(d>0?ZMAX:ZMIN))}
+// Jump one page forward/back. Going back from mid-page first returns to its top.
+function goPage(d){const s=stride(),i=Math.floor((sd.scrollTop+2)/s),off=sd.scrollTop-i*s;let n=d>0?i+1:(off>4?i:i-1);n=Math.max(0,Math.min(sd.children.length-1,n));sd.scrollTop=n*s;fill(P0+n)}
+// Zoom buttons; clicking the percentage resets to 100%.
+$("zO").onclick=()=>zoomStep(-1);$("zI").onclick=()=>zoomStep(1);$("zv").onclick=()=>setZoom(1);
+// Ctrl + wheel (or trackpad pinch) zooms the pages, not the whole website.
+document.addEventListener("wheel",e=>{if(!e.ctrlKey||!readerOn())return;e.preventDefault();const r=sd.getBoundingClientRect();const ax=Math.max(0,Math.min(r.width,e.clientX-r.left)),ay=Math.max(0,Math.min(r.height,e.clientY-r.top));setZoom(zoom*Math.exp(-e.deltaY*(e.deltaMode?.05:.0025)),ax,ay)},{passive:false});
+// Keyboard shortcuts, like a PDF viewer.
+document.addEventListener("keydown",e=>{if(!readerOn())return;const k=e.key,mod=e.ctrlKey||e.metaKey;
+ if(mod&&(k==="+"||k==="=")){e.preventDefault();return zoomStep(1)}
+ if(mod&&(k==="-"||k==="_")){e.preventDefault();return zoomStep(-1)}
+ if(mod&&k==="0"){e.preventDefault();return setZoom(1)}
+ if(e.altKey||(mod&&k!=="Home"&&k!=="End"))return;
+ const hs=sd.scrollWidth>sd.clientWidth+1;
+ switch(k){
+  case"ArrowDown":sd.scrollBy(0,60);break;
+  case"ArrowUp":sd.scrollBy(0,-60);break;
+  case"PageDown":sd.scrollBy({top:sd.clientHeight*.9,behavior:"smooth"});break;
+  case"PageUp":sd.scrollBy({top:-sd.clientHeight*.9,behavior:"smooth"});break;
+  case" ":sd.scrollBy({top:(e.shiftKey?-1:1)*sd.clientHeight*.9,behavior:"smooth"});break;
+  case"Home":sd.scrollTop=0;break;
+  case"End":sd.scrollTop=sd.scrollHeight;break;
+  case"ArrowRight":if(hs)sd.scrollBy(60,0);else goPage(1);break;
+  case"ArrowLeft":if(hs)sd.scrollBy(-60,0);else goPage(-1);break;
+  default:return}
+ e.preventDefault()});
+// Mouse drag to pan: remember start point, then move the scroll by the mouse distance.
+// Clicks on the scrollbar are ignored.
+let drag=null;
+sd.addEventListener("mousedown",e=>{if(isMobile()||e.button!==0)return;const r=sd.getBoundingClientRect();if(e.clientX-r.left>=sd.clientWidth||e.clientY-r.top>=sd.clientHeight)return;drag={x:e.clientX,y:e.clientY,l:sd.scrollLeft,t:sd.scrollTop};sd.classList.add("grab");e.preventDefault()});
+window.addEventListener("mousemove",e=>{if(!drag)return;sd.scrollLeft=drag.l-(e.clientX-drag.x);sd.scrollTop=drag.t-(e.clientY-drag.y)});
+const endDrag=()=>{drag=null;sd.classList.remove("grab")};window.addEventListener("mouseup",endDrag);window.addEventListener("blur",endDrag);
+// Rotation or window resize changes page sizes.
+// Mobile: scroll back to the same page. Desktop: recalculate the width (and restore the page if we just came from mobile layout).
+let wasMobile=isMobile();
+window.addEventListener("resize",()=>{const m=isMobile(),switched=m!==wasMobile;wasMobile=m;if(!$("reader").classList.contains("on"))return;if(m){sd.children[cur-P0].scrollIntoView({inline:"center",block:"nearest"});fill(cur)}else{applyZoom();if(switched)sd.scrollTop=sd.children[cur-P0].offsetTop;fill(currentDesktopPage())}});
+
+// ---------- SMART INPUTS (used by both Para/Page forms) ----------
+// Blocks impossible numbers while typing, shows the valid range, and enables Go only when both values are valid.
+function smartForm(para,page,hint,btn,err){
+ // Page range of the chosen para as [lowest, highest], or null if no para yet. Para 1 starts at page 0.
+ const range=()=>{const k=+para.value;return para.value&&k>=1&&k<=30?[k===1?0:1,paraLen(k)]:null};
+ // Update placeholder, hint and button states.
+ const refresh=()=>{const r=range();page.disabled=!r;hint.textContent=r?"("+r[0]+"–"+r[1]+")":"(choose para first)";page.placeholder=r?r[0]+"–"+r[1]:"";
+  // A page kept from another para may not exist in this one, so clear it.
+  if(page.value&&(!r||+page.value<r[0]||+page.value>r[1]))page.value="";
+  para.dataset.ok=para.value;page.dataset.ok=page.value;btn.disabled=!r||page.value===""};
+ // Keep digits only. If the number is out of range, restore the previous value and explain why.
+ const guard=(el,lo,hi)=>{let v=el.value.replace(/\D/g,"");if(v!=="")v=String(+v);const bad=v!==""&&(+v<lo||+v>hi);el.value=bad?el.dataset.ok||"":v;err.textContent=bad?"Allowed: "+lo+" to "+hi:""};
+ para.placeholder="1–30";
+ para.oninput=()=>{guard(para,1,30);refresh()};
+ page.oninput=()=>{const r=range();if(r)guard(page,r[0],r[1]);refresh()};
+ // Enter on para moves to the page box.
+ para.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();if(range())page.focus()}};
+ // Selecting the old number lets the user simply type over it.
+ para.onfocus=()=>para.select();page.onfocus=()=>page.select();
+ refresh();return refresh}
+const refreshGoto=smartForm($("iPara"),$("iPage"),$("hint"),$("bOk"),$("err"));
+const refreshJump=smartForm($("jPara"),$("jPage"),$("jHint"),$("jOk"),$("jErr"));
+
+// ---------- QUICK JUMP INSIDE THE READER ----------
+// Open the popup with the current para filled in. The history entry lets Back close it.
+function showJump(){$("jPara").value=paraOf(cur);$("jPage").value="";$("jErr").textContent="";refreshJump();$("jump").hidden=false;try{history.pushState({view:1,jump:1},"")}catch(e){}$("jPage").focus()}
+// Close by removing that history entry (popstate then hides the popup).
+function closeJump(){if(history.state&&history.state.jump)history.back();else hideJump()}
+// Validate, remember the target page, then close. The jump happens after the popup closes.
+function submitJump(){const k=+$("jPara").value,v=$("jPage").value.trim(),n=+v,lo=k===1?0:1;
+ if(!(Number.isInteger(k)&&k>=1&&k<=30))return $("jErr").textContent="Enter a para number from 1 to 30";
+ if(v===""||!(Number.isInteger(n)&&n>=lo&&n<=paraLen(k)))return $("jErr").textContent="Enter a page from "+lo+" to "+paraLen(k)+" for Para "+k;
+ jumpTo=PS[k-1]+n-1;closeJump()}
+$("ttl").onclick=showJump;
+$("ttl").onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();showJump()}};
+$("jOk").onclick=submitJump;
+$("jPage").onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();submitJump()}};
+// Tapping the dark area outside the box closes the popup.
+$("jump").onclick=e=>{if(e.target===$("jump"))closeJump()};
+
+// ---------- GO TO PAGE ----------
+// Open the form and clear old errors.
+$("bGo").onclick=()=>{$("err").textContent="";refreshGoto();show("goto");$("iPara").focus()};
+// Validate input, then convert para + page to the image number.
+$("bOk").onclick=()=>{const k=+$("iPara").value,n=+$("iPage").value,lo=k===1?0:1;if(!(k>=1&&k<=30))return $("err").textContent="Enter a para number from 1 to 30";if($("iPage").value.trim()===""||!(n>=lo&&n<=paraLen(k)))return $("err").textContent="Enter a page from "+lo+" to "+paraLen(k)+" for Para "+k;open(PS[k-1]+n-1)};
+// Enter key works like the Go button.
+$("iPage").onkeydown=e=>{if(e.key==="Enter")$("bOk").click()};
+
+// ---------- LAST READ ----------
+// Reopen the saved page.
+$("bLast").onclick=()=>{const l=LS.get();if(l)open(l)};
+
+// ---------- PARA LIST ----------
+// Build Para 1-30 once; tapping a row opens the first page of that para.
+$("sl").innerHTML=PS.map((p,i)=>'<div class="r" data-p="'+p+'"><span>Para '+(i+1)+'</span></div>').join("");
+$("bPar").onclick=()=>{$("sl").scrollTop=0;show("paras")};$("sl").onclick=e=>{const r=e.target.closest(".r");if(r&&r.dataset.p)open(+r.dataset.p)};
+// Start the app on the home screen.
+home();
+</script>
+</body>
+</html>
