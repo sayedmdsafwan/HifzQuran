@@ -37,11 +37,10 @@ button{cursor:pointer}
 /* Para/Page input form. */
 .box{padding:22px;display:flex;flex-direction:column;gap:14px;max-width:380px;width:100%;margin:0 auto}
 .box label{font-size:15px;display:flex;flex-direction:column;gap:6px}
-.box input,#q{font-size:18px;padding:12px;border:1px solid #c9d3cd;border-radius:10px;background:#fff;width:100%}
+.box input{font-size:18px;padding:12px;border:1px solid #c9d3cd;border-radius:10px;background:#fff;width:100%}
 .btn{padding:14px;border:0;border-radius:10px;background:#0f6b4f;color:#fff;font-size:18px}
 #err{color:#b3261e;font-size:14px;min-height:18px}
-/* Surah search box and scrollable result rows. */
-#q{margin:10px;width:calc(100% - 20px)}
+/* Para list and scrollable rows. */
 #sl{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch}
 .r{display:flex;justify-content:space-between;align-items:center;padding:13px 16px;border-bottom:1px solid #e2ddd0;background:#fff;font-size:16px;gap:12px}
 .r:active{background:#e4f1ec}
@@ -81,8 +80,7 @@ button{cursor:pointer}
 .box>*{flex:none}
 /* RESPONSIVE 2: keep content clear of a side notch in landscape. */
 .v{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
-/* RESPONSIVE 3: on wide screens the search box and surah list stay a readable width. */
-#q{max-width:600px;margin:10px auto;flex:none}
+/* RESPONSIVE 3: on wide screens the para list stays a readable width. */
 .r{width:100%;max-width:600px;margin:0 auto}
 /* RESPONSIVE 4: phone/tablet in landscape. Fitting the whole page by height makes text tiny,
    so fit by width and let each page scroll up/down. Left/right swipe still changes page. */
@@ -109,7 +107,7 @@ button{cursor:pointer}
   <h1>Hafezi Quran</h1>
   <button class="card" id="bGo">📖 Go to Para & Page</button>
   <button class="card" id="bLast">🔖 Last Read Page<small id="lastTxt">Nothing read yet</small></button>
-  <button class="card" id="bSur">🔎 Find a Surah</button>
+  <button class="card" id="bPar">📚 Paras</button>
 </div>
 
 <!-- SCREEN 2: jump to a para and page -->
@@ -123,10 +121,9 @@ button{cursor:pointer}
   </div>
 </div>
 
-<!-- SCREEN 3: surah search; the list is built by JavaScript -->
-<div id="surah" class="v">
-  <div class="top"><button data-home>←</button><b>Surah Search</b><span style="width:40px"></span></div>
-  <input id="q" placeholder="Enter surah name or number" autocomplete="off">
+<!-- SCREEN 3: para list (1-30); the list is built by JavaScript -->
+<div id="paras" class="v">
+  <div class="top"><button data-home>←</button><b>Paras</b><span style="width:40px"></span></div>
   <div id="sl"></div>
 </div>
 
@@ -151,8 +148,6 @@ button{cursor:pointer}
 const P0=2,PN=611;
 // Para starts: para 1 = 3; paras 2-28 step by 20; para 29 = 563; para 30 = 587.
 const PS=[3];for(let k=2;k<=28;k++)PS.push(3+20*(k-1));PS.push(563,587);
-// [English surah name, starting book page], index + 1 = surah number.
-const SUR="Al-Fatihah,2|Al-Baqarah,3|Aal-E-Imran,51|An-Nisa,78|Al-Ma'idah,107|Al-An'am,129|Al-A'raf,152|Al-Anfal,178|At-Tawbah,188|Yunus,209|Hud,222|Yusuf,236|Ar-Ra'd,250|Ibrahim,256|Al-Hijr,262|An-Nahl,268|Al-Isra,283|Al-Kahf,294|Maryam,306|Ta-Ha,313|Al-Anbiya,323|Al-Hajj,332|Al-Mu'minun,343|An-Nur,351|Al-Furqan,360|Ash-Shu'ara,367|An-Naml,377|Al-Qasas,386|Al-Ankabut,397|Ar-Rum,405|Luqman,412|As-Sajdah,416|Al-Ahzab,419|Saba,429|Fatir,435|Ya-Sin,441|As-Saffat,446|Sad,453|Az-Zumar,459|Ghafir,468|Fussilat,478|Ash-Shura,484|Az-Zukhruf,490|Ad-Dukhan,496|Al-Jathiyah,499|Al-Ahqaf,503|Muhammad,507|Al-Fath,512|Al-Hujurat,516|Qaf,519|Adh-Dhariyat,521|At-Tur,524|An-Najm,527|Al-Qamar,529|Ar-Rahman,532|Al-Waqi'ah,535|Al-Hadid,538|Al-Mujadilah,543|Al-Hashr,546|Al-Mumtahanah,550|As-Saff,552|Al-Jumu'ah,554|Al-Munafiqun,555|At-Taghabun,557|At-Talaq,559|At-Tahrim,561|Al-Mulk,563|Al-Qalam,565|Al-Haqqah,568|Al-Ma'arij,570|Nuh,572|Al-Jinn,574|Al-Muzzammil,577|Al-Muddaththir,579|Al-Qiyamah,581|Al-Insan,583|Al-Mursalat,585|An-Naba,587|An-Nazi'at,588|Abasa,590|At-Takwir,591|Al-Infitar,592|Al-Mutaffifin,593|Al-Inshiqaq,594|Al-Buruj,596|At-Tariq,597|Al-A'la,598|Al-Ghashiyah,598|Al-Fajr,599|Al-Balad,601|Ash-Shams,601|Al-Layl,602|Ad-Duha,603|Ash-Sharh,603|At-Tin,604|Al-Alaq,604|Al-Qadr,605|Al-Bayyinah,605|Az-Zalzalah,606|Al-Adiyat,606|Al-Qari'ah,607|At-Takathur,607|Al-Asr,608|Al-Humazah,608|Al-Fil,608|Quraysh,609|Al-Ma'un,609|Al-Kawthar,609|Al-Kafirun,609|An-Nasr,610|Al-Masad,610|Al-Ikhlas,610|Al-Falaq,611|An-Nas,611".split("|").map(s=>{const a=s.split(",");return[a[0],+a[1]]});
 
 // ---------- SHARED HELPERS ----------
 // Short form of getElementById.
@@ -321,11 +316,10 @@ $("iPage").onkeydown=e=>{if(e.key==="Enter")$("bOk").click()};
 // Reopen the saved page.
 $("bLast").onclick=()=>{const l=LS.get();if(l)open(l)};
 
-// ---------- SURAH SEARCH ----------
-// Build the surah list, filtered by part of the name or exact number.
-function list(filter){const q=filter.trim().toLowerCase();const h=SUR.map((s,i)=>[s,i+1]).filter(([s,n])=>!q||s[0].toLowerCase().includes(q)||String(n)===q).map(([s,n])=>'<div class="r" data-p="'+s[1]+'"><span>'+n+'. '+s[0]+'</span><i>'+label(s[1])+'</i></div>').join("");$("sl").innerHTML=h||'<div class="r">No results found</div>'}
-// Open search, filter while typing, tap a row to open that surah.
-$("bSur").onclick=()=>{$("q").value="";list("");show("surah")};$("q").oninput=e=>list(e.target.value);$("sl").onclick=e=>{const r=e.target.closest(".r");if(r&&r.dataset.p)open(+r.dataset.p)};
+// ---------- PARA LIST ----------
+// Build Para 1-30 once; tapping a row opens the first page of that para.
+$("sl").innerHTML=PS.map((p,i)=>'<div class="r" data-p="'+p+'"><span>Para '+(i+1)+'</span></div>').join("");
+$("bPar").onclick=()=>{$("sl").scrollTop=0;show("paras")};$("sl").onclick=e=>{const r=e.target.closest(".r");if(r&&r.dataset.p)open(+r.dataset.p)};
 // Start the app on the home screen.
 home();
 </script>
