@@ -4,14 +4,14 @@ plugins {
 
 android {
     namespace 'com.safwan.hifzquran'
-    compileSdk 34
+    compileSdk 37
 
     defaultConfig {
         applicationId "com.safwan.hifzquran"
-        minSdk 21
-        targetSdk 34
-        versionCode 8
-        versionName "2.0.2"
+        minSdk 26
+        targetSdk 37
+        versionCode 9
+        versionName "2.0.3"
     }
 
     signingConfigs {
