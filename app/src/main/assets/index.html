@@ -34,8 +34,10 @@ button{cursor:pointer}
 .card small{display:block;margin-top:4px;font-size:13px;color:#6a766f}
 .card:disabled{opacity:.45}
 .card:active:not(:disabled){background:#e4f1ec}
-/* Para/Page input form. */
-.box{padding:22px;display:flex;flex-direction:column;gap:14px;max-width:380px;width:100%;margin:0 auto}
+/* Para/Page input form: centered for easy thumb reach; shifts up only when keyboard overlaps. */
+.form-wrap{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.form-stage{min-height:calc(var(--fh,100vh) - 48px - env(safe-area-inset-top) - env(safe-area-inset-bottom));display:flex;align-items:center;justify-content:center;padding:16px}
+.box{padding:22px;display:flex;flex-direction:column;gap:14px;max-width:380px;width:100%;margin:0 auto;transition:transform 180ms cubic-bezier(.22,.61,.36,1);will-change:transform}
 .box label{font-size:15px;display:flex;flex-direction:column;gap:6px}
 .box input{font-size:18px;padding:12px;border:1px solid #c9d3cd;border-radius:10px;background:#fff;width:100%}
 .btn{padding:14px;border:0;border-radius:10px;background:#0f6b4f;color:#fff;font-size:18px}
@@ -62,13 +64,19 @@ button{cursor:pointer}
  .s{width:var(--pw,100%);aspect-ratio:1000 / 1447;min-height:0;display:flex;justify-content:center;align-items:flex-start;margin:0 auto calc(var(--pw,1000px)*.018);scroll-snap-align:none}
  .s img{display:block;width:100%;height:100%;object-fit:contain;user-select:none;-webkit-user-drag:none}
 }
-/* MOBILE ONLY: one full-screen page; RTL makes a right swipe advance to the next page. */
+/* MOBILE ONLY: one full-screen page with GPU-accelerated 3D RTL book page-flip (right swipe = next page). */
 @media (pointer:coarse), (max-width:700px){
- #sd{display:flex;overflow-x:auto;overflow-y:hidden;direction:rtl;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;touch-action:pan-x}
- #sd::-webkit-scrollbar{display:none}
+ #sd{position:relative;overflow:hidden;perspective:1600px;perspective-origin:50% 50%;touch-action:none;background:#fff}
  .zc>*{display:none}
- .s{flex:0 0 100%;width:100%;height:100%;max-width:none;aspect-ratio:auto;min-height:0;margin:0;display:flex;align-items:center;justify-content:center;overflow:hidden;scroll-snap-align:center;scroll-snap-stop:always}
- .s img{display:block;width:112%;max-width:none;max-height:none;height:auto;aspect-ratio:1000/1620;object-fit:fill;flex-shrink:0}
+ .s{position:absolute;inset:0;width:100%;height:100%;max-width:none;aspect-ratio:auto;min-height:0;margin:0;display:none;align-items:center;justify-content:center;overflow:hidden;background:#fff;transform-origin:right center;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+ .s.m-cur,.s.m-adj{display:flex}
+ .s.m-under{z-index:1}
+ .s.m-flip{z-index:2;will-change:transform;box-shadow:-6px 0 22px rgba(0,0,0,.18)}
+ .s.m-under::after,.s.m-flip::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:var(--sh,0);will-change:opacity}
+ #sd.m-anim .s.m-under::after,#sd.m-anim .s.m-flip::after{transition:opacity 250ms cubic-bezier(.22,.61,.36,1)}
+ .s.m-under::after{background:linear-gradient(to left,rgba(0,0,0,.38),rgba(0,0,0,.14) 38%,transparent 75%)}
+ .s.m-flip::after{background:linear-gradient(to right,rgba(0,0,0,.02),rgba(0,0,0,.16))}
+ .s img{display:block;width:112%;max-width:none;max-height:none;height:auto;aspect-ratio:1000/1620;object-fit:fill;flex-shrink:0;user-select:none;-webkit-user-drag:none}
 }
 /* RESPONSIVE 1: short screens (phone landscape, open keyboard) can scroll instead of cutting content.
    Auto margins keep the home menu centered only when there is spare space. */
@@ -76,25 +84,25 @@ button{cursor:pointer}
 #home>*{flex:none}
 #home h1{margin-top:auto;font-size:clamp(22px,7vw,30px)}
 #home>:last-child{margin-bottom:auto}
-.box{flex:1;min-height:0;overflow-y:auto}
 .box>*{flex:none}
 /* RESPONSIVE 2: keep content clear of a side notch in landscape. */
 .v{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
 /* RESPONSIVE 3: on wide screens the para list stays a readable width. */
 .r{width:100%;max-width:600px;margin:0 auto}
 /* RESPONSIVE 4: phone/tablet in landscape. Fitting the whole page by height makes text tiny,
-   so fit by width and let each page scroll up/down. Left/right swipe still changes page. */
+   so fit by width and let each page scroll up/down. Left/right swipe still flips pages. */
 @media (orientation:landscape) and (pointer:coarse), (orientation:landscape) and (max-width:700px){
- #sd{touch-action:pan-x pan-y}
- .s{align-items:flex-start;overflow-y:auto}
- .s img{width:100%;max-width:700px;max-height:none;height:auto}
+ #sd{touch-action:pan-y}
+ .s{align-items:flex-start;overflow-y:auto;-webkit-overflow-scrolling:touch}
+ .s img{width:100%;max-width:700px;max-height:none;height:auto;aspect-ratio:auto;object-fit:contain}
 }
 /* QUICK JUMP: tap the reader title to go to another para/page without leaving the reader. */
 #ttl{cursor:pointer}
 #ttl::after{content:" ▾"}
-#jump{position:absolute;inset:0;z-index:5;display:flex;justify-content:center;align-items:flex-start;padding:60px 14px 14px;background:#0007}
+#jump{position:absolute;inset:0;z-index:5;background:#0007;overflow-y:auto;-webkit-overflow-scrolling:touch}
 #jump[hidden]{display:none}
-#jump .box{flex:none;max-height:100%;max-width:340px;margin:0;background:#f3efe6;border-radius:14px}
+.jump-stage{min-height:var(--fh,100vh);display:flex;justify-content:center;align-items:center;padding:16px}
+#jump .box{flex:none;max-width:340px;margin:0;background:#f3efe6;border-radius:14px;box-shadow:0 8px 28px rgba(0,0,0,.22)}
 /* Large centered digits are easier to read; disabled controls look faded. */
 .box input{text-align:center;font-size:22px}
 .box input:disabled,.btn:disabled{opacity:.45}
@@ -113,11 +121,15 @@ button{cursor:pointer}
 <!-- SCREEN 2: jump to a para and page -->
 <div id="goto" class="v">
   <div class="top"><button data-home>←</button><b>Go to Para & Page</b><span style="width:40px"></span></div>
-  <div class="box">
-    <label>Para number (1–30)<input id="iPara" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" autocomplete="off" enterkeyhint="next"></label>
-    <label>Page number <span id="hint" style="color:#6a766f;font-size:13px"></span><input id="iPage" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" autocomplete="off" enterkeyhint="go"></label>
-    <div id="err"></div>
-    <button class="btn" id="bOk">Go</button>
+  <div class="form-wrap">
+    <div class="form-stage">
+      <div class="box" id="gotoBox">
+        <label>Para number (1–30)<input id="iPara" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" autocomplete="off" enterkeyhint="next"></label>
+        <label>Page number <span id="hint" style="color:#6a766f;font-size:13px"></span><input id="iPage" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" autocomplete="off" enterkeyhint="go"></label>
+        <div id="err"></div>
+        <button class="btn" id="bOk">Go</button>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -133,11 +145,13 @@ button{cursor:pointer}
   <div id="sd" tabindex="0" aria-label="Quran pages"></div>
   <!-- Quick jump popup (hidden until the title is tapped) -->
   <div id="jump" hidden>
-    <div class="box">
-      <label>Para number (1–30)<input id="jPara" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" autocomplete="off" enterkeyhint="next"></label>
-      <label>Page number <span id="jHint" style="color:#6a766f;font-size:13px"></span><input id="jPage" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" autocomplete="off" enterkeyhint="go"></label>
-      <div id="jErr" style="color:#b3261e;font-size:14px"></div>
-      <button class="btn" id="jOk">Go</button>
+    <div class="jump-stage" id="jumpStage">
+      <div class="box" id="jumpBox">
+        <label>Para number (1–30)<input id="jPara" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" autocomplete="off" enterkeyhint="next"></label>
+        <label>Page number <span id="jHint" style="color:#6a766f;font-size:13px"></span><input id="jPage" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" autocomplete="off" enterkeyhint="go"></label>
+        <div id="jErr" style="color:#b3261e;font-size:14px"></div>
+        <button class="btn" id="jOk">Go</button>
+      </div>
     </div>
   </div>
 </div>
@@ -183,7 +197,7 @@ function getPageSrc(p){return "pages/"+String(p).padStart(3,"0")+".webp"}
 
 // ---------- HOME ----------
 // Open home: enable "Last Read" only if a page was saved.
-function home(){cancelAnimationFrame(raf);raf=0;clearTimeout(tm);tm=0;opening=0;const l=LS.get();$("bLast").disabled=!l;$("lastTxt").textContent=l?label(l):"Nothing read yet";show("home")}
+function home(){if(fl)finishFlip();cancelAnimationFrame(raf);raf=0;clearTimeout(tm);tm=0;opening=0;const l=LS.get();$("bLast").disabled=!l;$("lastTxt").textContent=l?label(l):"Nothing read yet";show("home")}
 // Every header back arrow marked data-home.
 document.querySelectorAll("[data-home]").forEach(b=>b.onclick=goBack);
 
@@ -203,13 +217,27 @@ function vis(){const s=stride()||1,t=sd.scrollTop,b=t+sd.clientHeight;return[Mat
 function fill(c){const ch=sd.children;let lo=c,hi=c;if(!isMobile()){const v=vis();lo=v[0];hi=v[1]}for(let p=Math.max(P0,lo-3);p<=Math.min(PN,hi+3);p++){const d=ch[p-P0];if(!d.firstElementChild){const i=new Image();i.decoding="async";i.loading="eager";i.draggable=false;i.src=getPageSrc(p);i.alt="Quran page "+p;d.appendChild(i)}}for(let k=0;k<ch.length;k++){const p=k+P0;if((p<lo-5||p>hi+5)&&ch[k].firstElementChild)ch[k].replaceChildren()}}
 // Binary search for the page at the middle of the screen.
 function currentDesktopPage(){const mid=sd.scrollTop+sd.clientHeight/2;let lo=0,hi=sd.children.length-1;while(lo<hi){const m=(lo+hi)>>1;const el=sd.children[m];if(el.offsetTop+el.offsetHeight/2<mid)lo=m+1;else hi=m}return P0+lo}
-// Mobile: page = horizontal scroll / screen width (negative in RTL, so use abs).
-function visiblePage(){if(isMobile()){const w=sd.getBoundingClientRect().width||sd.clientWidth;return P0+Math.round(Math.abs(sd.scrollLeft)/Math.max(1,w))}return currentDesktopPage()}
-function open(p){p=Math.max(P0,Math.min(PN,p));cancelAnimationFrame(raf);raf=0;clearTimeout(tm);tm=0;opening=1;build();show("reader");if(!isMobile())applyZoom();cur=p;fill(p);upd(p);requestAnimationFrame(()=>{const target=sd.children[p-P0];if(isMobile()){sd.style.scrollSnapType="none";target.scrollIntoView({inline:"center",block:"nearest",behavior:"instant"});if(Math.abs(sd.scrollLeft)<1&&p>P0){const w=sd.getBoundingClientRect().width||sd.clientWidth;sd.scrollLeft=-(p-P0)*w}requestAnimationFrame(()=>{sd.style.scrollSnapType="";fill(p);setTimeout(()=>{opening=0},180)})}else{sd.scrollTop=target.offsetTop;fill(p);opening=0}})}
+// Mobile: cur is tracked directly by the 3D flip engine; Desktop: binary search scroll position.
+function visiblePage(){return isMobile()?cur:currentDesktopPage()}
+// Mobile 3D page-flip state and helpers (zero libraries, pure GPU transform + opacity).
+let mCurEl=null,fl=null,flRaf=0,flTm=0;
+function clearFlipEl(el){if(!el)return;el.classList.remove("m-adj","m-flip","m-under");el.style.transition="";el.style.transform="";el.style.removeProperty("--sh")}
+function resetMobilePages(){if(fl){clearFlipEl(fl.topEl);clearFlipEl(fl.underEl);fl=null}cancelAnimationFrame(flRaf);flRaf=0;clearTimeout(flTm);flTm=0;if(mCurEl){mCurEl.classList.remove("m-cur");clearFlipEl(mCurEl);mCurEl=null}}
+function setMobilePage(p){resetMobilePages();const el=sd.children[p-P0];if(!el)return;el.scrollTop=0;el.classList.add("m-cur");mCurEl=el}
+function open(p){p=Math.max(P0,Math.min(PN,p));cancelAnimationFrame(raf);raf=0;clearTimeout(tm);tm=0;opening=1;build();show("reader");if(!isMobile())applyZoom();cur=p;fill(p);upd(p);if(isMobile()){setMobilePage(p);opening=0}else{requestAnimationFrame(()=>{sd.scrollTop=sd.children[p-P0].offsetTop;fill(p);opening=0})}}
 // Update the title and save as last read.
 function upd(p){if(p<P0||p>PN)return;cur=p;$("ttl").textContent=label(p);LS.set(p)}
-// While scrolling: update title once per frame. 140ms after scrolling stops: save the page.
-sd.addEventListener("scroll",()=>{if(opening||!$("reader").classList.contains("on"))return;if(!raf)raf=requestAnimationFrame(()=>{raf=0;if(opening||!$("reader").classList.contains("on"))return;const p=visiblePage();if(p!==cur&&p>=P0&&p<=PN){fill(p);$("ttl").textContent=label(p)}});clearTimeout(tm);tm=setTimeout(()=>{if(opening||!$("reader").classList.contains("on"))return;const p=visiblePage();if(p>=P0&&p<=PN){fill(p);upd(p)}},140)},{passive:true});
+// Desktop scroll listener: update title once per frame, save 140ms after scrolling stops.
+sd.addEventListener("scroll",()=>{if(isMobile()||opening||!$("reader").classList.contains("on"))return;if(!raf)raf=requestAnimationFrame(()=>{raf=0;if(isMobile()||opening||!$("reader").classList.contains("on"))return;const p=visiblePage();if(p!==cur&&p>=P0&&p<=PN){fill(p);$("ttl").textContent=label(p)}});clearTimeout(tm);tm=setTimeout(()=>{if(isMobile()||opening||!$("reader").classList.contains("on"))return;const p=visiblePage();if(p>=P0&&p<=PN){fill(p);upd(p)}},140)},{passive:true});
+// Mobile interactive 3D RTL book page-flip (swipe right = next page, swipe left = previous page).
+function finishFlip(){if(!fl)return;const f=fl;fl=null;clearTimeout(flTm);flTm=0;cancelAnimationFrame(flRaf);flRaf=0;sd.classList.remove("m-anim");const target=f.commit?f.nextPage:cur;clearFlipEl(f.topEl);clearFlipEl(f.underEl);if(f.commit&&target!==cur){if(mCurEl)mCurEl.classList.remove("m-cur");mCurEl=sd.children[target-P0];if(mCurEl){mCurEl.scrollTop=0;mCurEl.classList.add("m-cur")}upd(target);fill(target)}}
+function renderFlip(){flRaf=0;if(!fl||fl.anim)return;const f=fl;if(f.bound){if(f.topEl){f.topEl.style.transform=f.dir>0?"rotateY("+f.deg.toFixed(2)+"deg)":"translateX("+f.bx.toFixed(1)+"px)"}return}const ang=f.dir>0?f.p*95:(1-f.p)*95;const uSh=f.dir>0?(1-f.p):f.p;const tSh=Math.sin((ang/95)*Math.PI*.5);if(f.topEl){f.topEl.style.transform="rotateY("+ang.toFixed(2)+"deg)";f.topEl.style.setProperty("--sh",tSh.toFixed(3))}if(f.underEl)f.underEl.style.setProperty("--sh",uSh.toFixed(3))}
+function setupFlipDir(f,dir){if(f.dir===dir)return;clearFlipEl(f.topEl);clearFlipEl(f.underEl);f.dir=dir;f.bound=false;const np=cur+dir;f.nextPage=np;if(np<P0||np>PN){f.bound=true;f.topEl=sd.children[cur-P0];f.underEl=null;f.topEl.classList.add("m-flip");return}fill(cur);const curEl=sd.children[cur-P0],adjEl=sd.children[np-P0];adjEl.scrollTop=0;adjEl.classList.add("m-adj");if(dir>0){f.topEl=curEl;f.underEl=adjEl}else{f.topEl=adjEl;f.underEl=curEl}f.topEl.classList.add("m-flip");f.underEl.classList.add("m-under")}
+sd.addEventListener("touchstart",e=>{if(!isMobile()||!$("reader").classList.contains("on")||!$("jump").hidden||e.touches.length!==1)return;if(fl&&fl.anim)finishFlip();const t=e.touches[0];fl={x0:t.clientX,y0:t.clientY,t0:performance.now(),lock:0,dir:0,p:0,lastDx:0,deg:0,bx:0,w:sd.clientWidth||window.innerWidth||1,topEl:null,underEl:null,nextPage:cur,bound:false,anim:false,commit:false}},{passive:true});
+sd.addEventListener("touchmove",e=>{if(!fl||fl.anim||e.touches.length!==1)return;const t=e.touches[0],dx=t.clientX-fl.x0,dy=t.clientY-fl.y0;if(!fl.lock){if(Math.abs(dx)<8&&Math.abs(dy)<8)return;if(Math.abs(dy)>Math.abs(dx)*1.15){fl.lock=-1;return}fl.lock=1}if(fl.lock!==1)return;e.preventDefault();fl.lastDx=dx;if(Math.abs(dx)<1)return;const dir=dx>0?1:-1;setupFlipDir(fl,dir);if(fl.bound){fl.deg=Math.min(11,(Math.abs(dx)/fl.w)*30);fl.bx=Math.max(-20,dx*.12)}else{fl.p=Math.max(0,Math.min(1,Math.abs(dx)/fl.w))}if(!flRaf)flRaf=requestAnimationFrame(renderFlip)},{passive:false});
+function onTouchEnd(){if(!fl||fl.anim)return;cancelAnimationFrame(flRaf);flRaf=0;if(fl.lock!==1||!fl.dir){fl=null;return}const f=fl;f.anim=true;const dt=Math.max(1,performance.now()-f.t0),vx=Math.abs(f.lastDx)/dt;if(f.bound){f.commit=false;if(f.topEl){f.topEl.style.transition="transform 180ms cubic-bezier(.22,.61,.36,1)";f.topEl.style.transform=f.dir>0?"rotateY(0deg)":"translateX(0px)"}flTm=setTimeout(finishFlip,200);return}f.commit=f.p>.28||(f.p>.05&&vx>.35);const curAng=f.dir>0?f.p*95:(1-f.p)*95;const endAng=(f.dir>0?f.commit:!f.commit)?95:0;if(Math.abs(curAng-endAng)<.5){finishFlip();return}const endUnderSh=(f.dir>0?f.commit:!f.commit)?0:1;sd.classList.add("m-anim");if(f.topEl){f.topEl.style.transition="transform 250ms cubic-bezier(.22,.61,.36,1)";f.topEl.style.transform="rotateY("+endAng+"deg)";f.topEl.style.setProperty("--sh",endAng?0.2:0);f.topEl.addEventListener("transitionend",finishFlip,{once:true})}if(f.underEl)f.underEl.style.setProperty("--sh",endUnderSh);flTm=setTimeout(finishFlip,280)}
+sd.addEventListener("touchend",onTouchEnd,{passive:true});
+sd.addEventListener("touchcancel",onTouchEnd,{passive:true});
 $("bBack").onclick=goBack;
 // ---------- DESKTOP PDF-VIEWER BEHAVIOUR ----------
 // Zoom changes only the page width (--pw); the header stays a fixed size.
@@ -260,9 +288,21 @@ sd.addEventListener("mousedown",e=>{if(isMobile()||e.button!==0)return;const r=s
 window.addEventListener("mousemove",e=>{if(!drag)return;sd.scrollLeft=drag.l-(e.clientX-drag.x);sd.scrollTop=drag.t-(e.clientY-drag.y)});
 const endDrag=()=>{drag=null;sd.classList.remove("grab")};window.addEventListener("mouseup",endDrag);window.addEventListener("blur",endDrag);
 // Rotation or window resize changes page sizes.
-// Mobile: scroll back to the same page. Desktop: recalculate the width (and restore the page if we just came from mobile layout).
+// Mobile: keep active page mounted cleanly. Desktop: clear mobile flip state, recalculate width, and restore page.
 let wasMobile=isMobile();
-window.addEventListener("resize",()=>{const m=isMobile(),switched=m!==wasMobile;wasMobile=m;if(!$("reader").classList.contains("on"))return;if(m){sd.children[cur-P0].scrollIntoView({inline:"center",block:"nearest"});fill(cur)}else{applyZoom();if(switched)sd.scrollTop=sd.children[cur-P0].offsetTop;fill(currentDesktopPage())}});
+window.addEventListener("resize",()=>{updateBaseHeight();syncFormKb();const m=isMobile(),switched=m!==wasMobile;wasMobile=m;if(!$("reader").classList.contains("on"))return;if(m){if(switched||!mCurEl)setMobilePage(cur);fill(cur)}else{if(switched)resetMobilePages();applyZoom();if(switched)sd.scrollTop=sd.children[cur-P0].offsetTop;fill(currentDesktopPage())}});
+
+// ---------- KEYBOARD-AWARE CENTERED FORMS (#goto & #jump) ----------
+// Keeps forms centered at full screen height; shifts up ONLY when the soft keyboard overlaps the form.
+let fullH=window.innerHeight,lastLand=window.innerWidth>window.innerHeight;
+function updateBaseHeight(){const land=window.innerWidth>window.innerHeight,h=Math.max(window.innerHeight,window.visualViewport?window.visualViewport.height:0);if(land!==lastLand){lastLand=land;fullH=h}else if(!document.activeElement||document.activeElement.tagName!=="INPUT"){fullH=h}else if(h>fullH){fullH=h}document.documentElement.style.setProperty("--fh",fullH+"px")}
+function shiftBox(box,topLimit){if(!box)return;const prev=box._ty||0,r=box.getBoundingClientRect(),natTop=r.top-prev,natBot=r.bottom-prev;const vv=window.visualViewport,visBot=vv?vv.offsetTop+vv.height:window.innerHeight;const overlap=(natBot+16)-visBot;let ty=0;if(overlap>0){const maxUp=Math.max(0,natTop-topLimit);ty=-Math.min(overlap,maxUp)}if(Math.abs(ty-prev)>.5){box._ty=ty;box.style.transform=ty?"translateY("+Math.round(ty)+"px)":""}}
+function resetBox(box){if(!box)return;box._ty=0;box.style.transform=""}
+function syncFormKb(){const vv=window.visualViewport,visTop=vv?vv.offsetTop:0;if($("goto").classList.contains("on")){const topBar=$("goto").querySelector(".top").getBoundingClientRect().bottom;shiftBox($("gotoBox"),topBar+12)}if(!$("jump").hidden){shiftBox($("jumpBox"),visTop+12)}}
+updateBaseHeight();
+if(window.visualViewport){window.visualViewport.addEventListener("resize",syncFormKb);window.visualViewport.addEventListener("scroll",syncFormKb)}
+document.addEventListener("focusin",()=>{syncFormKb();setTimeout(syncFormKb,140)});
+document.addEventListener("focusout",()=>{setTimeout(()=>{updateBaseHeight();syncFormKb()},120)});
 
 // ---------- SMART INPUTS (used by both Para/Page forms) ----------
 // Blocks impossible numbers while typing, shows the valid range, and enables Go only when both values are valid.
@@ -289,7 +329,7 @@ const refreshJump=smartForm($("jPara"),$("jPage"),$("jHint"),$("jOk"),$("jErr"))
 
 // ---------- QUICK JUMP INSIDE THE READER ----------
 // Open the popup with the current para filled in. The history entry lets Back close it.
-function showJump(){$("jPara").value=paraOf(cur);$("jPage").value="";$("jErr").textContent="";refreshJump();$("jump").hidden=false;try{history.pushState({view:1,jump:1},"")}catch(e){}$("jPage").focus()}
+function showJump(){$("jPara").value=paraOf(cur);$("jPage").value="";$("jErr").textContent="";refreshJump();resetBox($("jumpBox"));$("jump").hidden=false;try{history.pushState({view:1,jump:1},"")}catch(e){}$("jPage").focus();requestAnimationFrame(syncFormKb)}
 // Close by removing that history entry (popstate then hides the popup).
 function closeJump(){if(history.state&&history.state.jump)history.back();else hideJump()}
 // Validate, remember the target page, then close. The jump happens after the popup closes.
@@ -302,11 +342,11 @@ $("ttl").onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();showJump()}};
 $("jOk").onclick=submitJump;
 $("jPage").onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();submitJump()}};
 // Tapping the dark area outside the box closes the popup.
-$("jump").onclick=e=>{if(e.target===$("jump"))closeJump()};
+$("jump").onclick=e=>{if(e.target===$("jump")||e.target===$("jumpStage"))closeJump()};
 
 // ---------- GO TO PAGE ----------
 // Open the form and clear old errors.
-$("bGo").onclick=()=>{$("err").textContent="";refreshGoto();show("goto");$("iPara").focus()};
+$("bGo").onclick=()=>{$("err").textContent="";refreshGoto();resetBox($("gotoBox"));show("goto");$("iPara").focus();requestAnimationFrame(syncFormKb)};
 // Validate input, then convert para + page to the image number.
 $("bOk").onclick=()=>{const k=+$("iPara").value,n=+$("iPage").value,lo=k===1?0:1;if(!(k>=1&&k<=30))return $("err").textContent="Enter a para number from 1 to 30";if($("iPage").value.trim()===""||!(n>=lo&&n<=paraLen(k)))return $("err").textContent="Enter a page from "+lo+" to "+paraLen(k)+" for Para "+k;open(PS[k-1]+n-1)};
 // Enter key works like the Go button.
