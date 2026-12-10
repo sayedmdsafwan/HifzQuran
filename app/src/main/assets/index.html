@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Hafezi Quran">
-<meta name="theme-color" content="#F7F6F2" id="metaTheme">
+<meta name="theme-color" content="#0F6B4F">
 <meta name="description" content="Offline Hafezi Quran reader">
 <title>Hafezi Quran</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 72 72'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23147D5B'/%3E%3Cstop offset='.5' stop-color='%230F6B4F'/%3E%3Cstop offset='1' stop-color='%23084633'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='72' height='72' rx='18' fill='url(%23g)'/%3E%3Cpath d='M11,26 C11,23.8 12.8,22.5 15,22.5 C21.5,22.5 30.5,24.2 36,27.5 C41.5,24.2 50.5,22.5 57,22.5 C59.2,22.5 61,23.8 61,26 L61,49 C61,51.2 59.2,52.5 57,52.5 C48.8,52.5 40.5,54.2 36,57.2 C31.5,54.2 23.2,52.5 15,52.5 C12.8,52.5 11,51.2 11,49 Z' fill='%23FAF8F3'/%3E%3Crect x='35.5' y='27.3' width='1' height='29.7' fill='%230F6B4F' fill-opacity='.25'/%3E%3Cpath d='M34.3,55.6 H37.7 V62.8 L36,61.1 L34.3,62.8 Z' fill='%23DFC07C'/%3E%3Cpath d='M36,9.2 Q36.85,12.65 40.3,13.5 Q36.85,14.35 36,17.8 Q35.15,14.35 31.7,13.5 Q35.15,12.65 36,9.2 Z' fill='%23DFC07C'/%3E%3C/svg%3E">
@@ -103,8 +103,8 @@ svg{display:block}
 #ttlText{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
 #ttl svg{width:14px;height:14px;color:var(--muted);flex:none}
 
-.zc{display:none;width:124px;justify-content:flex-end}
-.zc-pill{display:inline-flex;align-items:center;gap:2px;background:var(--surface-2);border-radius:10px;padding:2px}
+.zc{justify-content:flex-end}
+.zc-pill{display:none;align-items:center;gap:2px;background:var(--surface-2);border-radius:10px;padding:2px}
 .zc button{width:28px;height:28px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;font-size:16px;font-weight:600;color:var(--ink)}
 .zc button:hover{background:rgba(22,34,29,.08)}
 #zv{min-width:44px;text-align:center;font-size:12px;font-weight:650;font-variant-numeric:tabular-nums;cursor:pointer;user-select:none;color:var(--ink)}
@@ -116,7 +116,7 @@ svg{display:block}
 @media (hover:hover) and (pointer:fine) and (min-width:701px){
   .r-top{padding:0 12px}
   .r-side{width:124px}
-  .zc{display:flex}
+  .zc-pill{display:inline-flex}
   #sd{position:relative;display:block;overflow:auto;scroll-behavior:auto;overscroll-behavior:contain;overflow-anchor:none;cursor:grab;outline:none;background:var(--desk);padding:18px 0 36px}
   #sd.grab{cursor:grabbing}
   .s{width:var(--pw,100%);aspect-ratio:1000 / 1447;min-height:0;display:flex;justify-content:center;align-items:flex-start;margin:0 auto calc(var(--pw,1000px)*.022);background:#fff;border-radius:4px;box-shadow:0 2px 14px rgba(0,0,0,.07);overflow:hidden}
@@ -294,26 +294,12 @@ const LS={
   set(p){try{localStorage.setItem("hq_last",p)}catch(e){}}
 };
 
-// ---------- ANDROID NATIVE POLISH ----------
-function syncAndroid(){
-  const readerOpen=$("reader").classList.contains("on");
-  const bg=readerOpen?"#FFFFFF":"#F7F6F2";
-  const mt=$("metaTheme");if(mt)mt.content=bg;
-  try{
-    if(window.Android){
-      if(Android.setSystemBars)Android.setSystemBars(bg,true);
-      if(Android.setKeepScreenOn)Android.setKeepScreenOn(readerOpen);
-    }
-  }catch(e){}
-}
-
 // ---------- NAVIGATION & HISTORY ----------
 const show=id=>{
   if(id!=="home"&&$("home").classList.contains("on")){
     try{history.pushState({view:id},"")}catch(e){}
   }
   document.querySelectorAll(".v").forEach(v=>v.classList.toggle("on",v.id===id));
-  syncAndroid();
 };
 function goBack(){if(history.state&&history.state.view)history.back();else home()}
 
@@ -568,13 +554,13 @@ jPage.onfocus=()=>jPage.select();
 
 function showJump(fromReader){
   jErr.textContent="";
-  jPara.value=fromReader?paraOf(cur):"";
+  jPara.value="";
   jPage.value="";
   refreshJump();
   resetBox($("jumpBox"));
   $("jump").hidden=false;
   try{history.pushState({view:fromReader?"reader":null,jump:1},"")}catch(e){}
-  (fromReader?jPage:jPara).focus();
+  jPara.focus();
   requestAnimationFrame(syncFormKb);
 }
 function submitJump(){
