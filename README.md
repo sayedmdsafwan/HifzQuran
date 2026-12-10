@@ -3,7 +3,7 @@
 An offline-first **Hafezi Quran** Android application and web reader featuring crisp 15-line Quran pages, fast Para & Page navigation, and automatic reading progress persistence in a clean minimalist interface.
 
 🌐 **Live Web Reader (GitHub Pages):** [https://sayedmdsafwan.github.io/HifzQuran/](https://sayedmdsafwan.github.io/HifzQuran/)  
-📦 **Latest Release:** [v2.0.2](https://github.com/sayedmdsafwan/HifzQuran/releases/tag/v2.0.2)
+📦 **Latest Release:** [v2.0.3](https://github.com/sayedmdsafwan/HifzQuran/releases/tag/v2.0.3)
 
 ---
 
@@ -24,16 +24,16 @@ An offline-first **Hafezi Quran** Android application and web reader featuring c
 | --- | --- |
 | **App Name** | Hafezi Quran |
 | **Package ID** | `com.safwan.hifzquran` |
-| **Version** | `2.0.2` (`versionCode 8`) |
-| **Min SDK** | Android 5.0 (API 21) |
-| **Target SDK** | Android 14 (API 34) |
+| **Version** | `2.0.3` (`versionCode 9`) |
+| **Min SDK** | Android 8.0 (API 26) |
+| **Target SDK** | Android 17 (API 37) |
 
 ---
 
 ## Download & Install
 
-1. Go to the [v2.0.2 Release](https://github.com/sayedmdsafwan/HifzQuran/releases/tag/v2.0.2) page.
-2. Download `HifzQuran-v2.0.2.apk`.
+1. Go to the [v2.0.3 Release](https://github.com/sayedmdsafwan/HifzQuran/releases/tag/v2.0.3) page.
+2. Download `HifzQuran-v2.0.3.apk`.
 3. Install it on your Android device (enable *Install from unknown sources* if prompted).
 
 ---
