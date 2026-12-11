@@ -3,7 +3,7 @@
 An offline-first **Hafezi Quran** Android application and web reader featuring crisp 15-line Quran pages, fast Para & Page navigation, and automatic reading progress persistence in a clean minimalist interface.
 
 🌐 **Live Web Reader (GitHub Pages):** [https://sayedmdsafwan.github.io/HifzQuran/](https://sayedmdsafwan.github.io/HifzQuran/)  
-📦 **Latest Release:** [v2.0.5](https://github.com/sayedmdsafwan/HifzQuran/releases/tag/v2.0.5)
+📦 **Latest Release:** [v2.0.6](https://github.com/sayedmdsafwan/HifzQuran/releases/tag/v2.0.6)
 
 ---
 
@@ -13,9 +13,9 @@ An offline-first **Hafezi Quran** Android application and web reader featuring c
 - **Minimalist Reader UI** — Clean emerald-and-alabaster interface designed strictly around distraction-free reading with keep-screen-on support while reading.
 - **Clean Mobile Right-Left Swipe & Desktop PDF View** — Fast GPU-composited horizontal RTL swipe (`translate3d`) on mobile supporting rapid consecutive swipes with clearer zoomed Arabic pages, and continuous vertical reading with mouse/keyboard zoom (`Ctrl +/-/0`, `Ctrl+wheel`, drag-to-pan) on desktop.
 - **Compact Keyboard-Aware Para & Page Jump** — Non-scrollable, centered Para (1–30) and Page lookup accessible from both Home and the centered Reader `Para # · Page #` pill; always focuses Para first, auto-advances to Page, and stays cleanly centered above the mobile keyboard.
-- **Surah Search (1–114) & 30 Paras List** — Fast search across all 114 Surahs by name, common spelling, or number with instant Para & Page jump, plus quick access to Paras 1–30.
+- **Fast Prioritized Surah, Para & Page Navigation** — Fast search across all 114 Surahs and 30 Paras with instant target-first page loading, idle slot pre-building, and smooth alabaster-to-page transitions.
 - **Last Read Page Memory** — Automatically remembers your last read page and highlights your current Para and Surah.
-- **Crisp Vector Splash & App Icons** — Native Android vector splash screen (`ic_splash_logo`) and high-resolution adaptive, monochrome (Android 13+), PWA, and legacy launcher icons featuring an open Mushaf silhouette in deep emerald `#0F6B4F`.
+- **High-Resolution Supersampled Splash & App Icons** — Ultra-sharp 4×/8× linear-light supersampled splash screen (`ic_splash_logo`), adaptive foreground, monochrome (Android 13+), PWA, and legacy launcher icons featuring an open Mushaf silhouette in deep emerald `#0F6B4F`.
 - **Installable Offline PWA** — Works directly from GitHub Pages with offline Service Worker caching and Home Screen install support.
 
 ---
@@ -26,7 +26,7 @@ An offline-first **Hafezi Quran** Android application and web reader featuring c
 | --- | --- |
 | **App Name** | Hafezi Quran |
 | **Package ID** | `com.safwan.hifzquran` |
-| **Version** | `2.0.5` (`versionCode 11`) |
+| **Version** | `2.0.6` (`versionCode 12`) |
 | **Min SDK** | Android 8.0 (API 26) |
 | **Target SDK** | Android 17 (API 37) |
 
@@ -34,8 +34,8 @@ An offline-first **Hafezi Quran** Android application and web reader featuring c
 
 ## Download & Install
 
-1. Go to the [v2.0.5 Release](https://github.com/sayedmdsafwan/HifzQuran/releases/tag/v2.0.5) page.
-2. Download `HifzQuran-v2.0.5.apk`.
+1. Go to the [v2.0.6 Release](https://github.com/sayedmdsafwan/HifzQuran/releases/tag/v2.0.6) page.
+2. Download `HifzQuran-v2.0.6.apk`.
 3. Install it on your Android device (enable *Install from unknown sources* if prompted).
 
 ---
