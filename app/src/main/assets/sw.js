@@ -1,10 +1,11 @@
-const CACHE_NAME = 'hafezi-quran-v1';
+const CACHE_NAME = 'hafezi-quran-v2.0.5';
 const CORE_ASSETS = [
   './',
   './index.html',
   './manifest.json',
   './icon-192.png',
-  './icon-512.png'
+  './icon-512.png',
+  './icon-512-maskable.png'
 ];
 
 self.addEventListener('install', event => {

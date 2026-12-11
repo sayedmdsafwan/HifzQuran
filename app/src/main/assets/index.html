@@ -80,6 +80,11 @@ svg{display:block}
 .tile-ico{width:38px;height:38px;border-radius:11px;background:var(--brand-soft);color:var(--brand);display:flex;align-items:center;justify-content:center}
 .tile-ico svg{width:19px;height:19px}
 .tile-title{font-size:15px;font-weight:650;letter-spacing:-.01em;line-height:1.3;color:var(--ink)}
+.tile-wide{width:100%;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:15px 16px;text-align:left;display:flex;align-items:center;gap:14px;box-shadow:var(--shadow-sm);transition:transform .16s cubic-bezier(.22,.61,.36,1),background-color .15s,border-color .15s}
+.tile-wide:hover{border-color:var(--line-strong)}
+.tile-wide:active{transform:scale(.985);background:var(--brand-soft)}
+.tile-copy{flex:1;min-width:0}
+.tile-sub{margin-top:2px;font-size:12.5px;color:var(--muted);font-weight:450}
 
 /* ---------------- PARAS LIST ---------------- */
 #paras{background:var(--bg)}
@@ -93,6 +98,23 @@ svg{display:block}
 .prow.cur{border-color:rgba(15,107,79,.28)}
 .pname{flex:1;min-width:0;font-size:15px;font-weight:600;color:var(--ink)}
 .pchev{width:16px;height:16px;color:var(--muted);opacity:.65;flex:none}
+
+/* ---------------- SURAHS LIST & SEARCH ---------------- */
+#surahs{background:var(--bg)}
+.sbar{padding:10px 16px 8px;background:var(--bg);flex:none}
+.sbox{width:100%;max-width:520px;margin:0 auto;position:relative;display:flex;align-items:center}
+.sico{position:absolute;left:13px;width:17px;height:17px;color:var(--muted);pointer-events:none}
+#sq{width:100%;height:44px;padding:0 38px 0 38px;border-radius:13px;border:1.5px solid var(--line-strong);background:var(--surface);font-size:15px;font-weight:500;outline:0;transition:border-color .15s,box-shadow .15s;-webkit-appearance:none}
+#sq:focus{border-color:var(--brand);box-shadow:0 0 0 3px var(--brand-ring)}
+#sq::placeholder{color:#8E9B95;font-weight:450}
+#sq::-webkit-search-cancel-button{display:none}
+.sclr{position:absolute;right:7px;width:30px;height:30px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;color:var(--muted)}
+.sclr:hover{background:var(--surface-2);color:var(--ink)}
+.sclr svg{width:15px;height:15px}
+#sul{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:4px 16px 28px;scrollbar-width:thin}
+.sinfo{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.smeta{font-size:12px;color:var(--muted);font-weight:450;font-variant-numeric:tabular-nums}
+.sempty{text-align:center;color:var(--muted);font-size:14px;padding:36px 16px}
 
 /* ---------------- READER ---------------- */
 #reader{background:#fff;min-height:0}
@@ -213,6 +235,17 @@ svg{display:block}
         <div class="tile-title">Paras</div>
       </button>
     </div>
+
+    <button class="tile-wide" id="bSur">
+      <span class="tile-ico" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+      </span>
+      <div class="tile-copy">
+        <div class="tile-title">Surahs</div>
+        <div class="tile-sub">Search by name or number (1–114)</div>
+      </div>
+      <svg class="pchev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+    </button>
   </div>
 </div>
 
@@ -226,6 +259,27 @@ svg{display:block}
     <span style="width:40px;flex:none"></span>
   </div>
   <div id="sl"></div>
+</div>
+
+<!-- SCREEN 3: SURAHS (1-114) -->
+<div id="surahs" class="v">
+  <div class="topbar">
+    <button class="ibtn" data-home aria-label="Back">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+    </button>
+    <div class="topbar-ttl">Surahs</div>
+    <span style="width:40px;flex:none"></span>
+  </div>
+  <div class="sbar">
+    <div class="sbox">
+      <svg class="sico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+      <input id="sq" type="search" placeholder="Search surah name or number" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search">
+      <button id="sqClr" class="sclr" type="button" hidden aria-label="Clear search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+      </button>
+    </div>
+  </div>
+  <div id="sul"></div>
 </div>
 
 <!-- SCREEN 3: READER -->
@@ -284,6 +338,9 @@ svg{display:block}
 // ---------- SHARED DATA ----------
 const P0=2,PN=611;
 const PS=[3];for(let k=2;k<=28;k++)PS.push(3+20*(k-1));PS.push(563,587);
+const SUR="Al-Fatihah,2|Al-Baqarah,3|Aal-E-Imran,51|An-Nisa,78|Al-Ma'idah,107|Al-An'am,129|Al-A'raf,152|Al-Anfal,178|At-Tawbah,188|Yunus,209|Hud,222|Yusuf,236|Ar-Ra'd,250|Ibrahim,256|Al-Hijr,262|An-Nahl,268|Al-Isra,283|Al-Kahf,294|Maryam,306|Ta-Ha,313|Al-Anbiya,323|Al-Hajj,332|Al-Mu'minun,343|An-Nur,351|Al-Furqan,360|Ash-Shu'ara,367|An-Naml,377|Al-Qasas,386|Al-Ankabut,397|Ar-Rum,405|Luqman,412|As-Sajdah,416|Al-Ahzab,419|Saba,429|Fatir,435|Ya-Sin,441|As-Saffat,446|Sad,453|Az-Zumar,459|Ghafir,468|Fussilat,478|Ash-Shura,484|Az-Zukhruf,490|Ad-Dukhan,496|Al-Jathiyah,499|Al-Ahqaf,503|Muhammad,507|Al-Fath,512|Al-Hujurat,516|Qaf,519|Adh-Dhariyat,521|At-Tur,524|An-Najm,527|Al-Qamar,529|Ar-Rahman,532|Al-Waqi'ah,535|Al-Hadid,538|Al-Mujadilah,543|Al-Hashr,546|Al-Mumtahanah,550|As-Saff,552|Al-Jumu'ah,554|Al-Munafiqun,555|At-Taghabun,557|At-Talaq,559|At-Tahrim,561|Al-Mulk,563|Al-Qalam,565|Al-Haqqah,568|Al-Ma'arij,570|Nuh,572|Al-Jinn,574|Al-Muzzammil,577|Al-Muddaththir,579|Al-Qiyamah,581|Al-Insan,583|Al-Mursalat,585|An-Naba,587|An-Nazi'at,588|Abasa,590|At-Takwir,591|Al-Infitar,592|Al-Mutaffifin,593|Al-Inshiqaq,594|Al-Buruj,596|At-Tariq,597|Al-A'la,598|Al-Ghashiyah,598|Al-Fajr,599|Al-Balad,601|Ash-Shams,601|Al-Layl,602|Ad-Duha,603|Ash-Sharh,603|At-Tin,604|Al-Alaq,604|Al-Qadr,605|Al-Bayyinah,605|Az-Zalzalah,606|Al-Adiyat,606|Al-Qari'ah,607|At-Takathur,607|Al-Asr,608|Al-Humazah,608|Al-Fil,608|Quraysh,609|Al-Ma'un,609|Al-Kawthar,609|Al-Kafirun,609|An-Nasr,610|Al-Masad,610|Al-Ikhlas,610|Al-Falaq,611|An-Nas,611".split("|").map(s=>{const a=s.split(",");return[a[0],+a[1]]});
+const SUR_ALIAS={1:"fatiha fateha",2:"bakara",3:"aliimran aleimran",9:"tauba tawba",17:"baniisrail",18:"kahaf",36:"yaseen yasin",55:"rohman",56:"waqia wakiya",62:"jummah juma",67:"mulok",108:"kausar kawser",112:"ekhlas iklas",113:"falak",114:"naas"};
+const normSur=s=>s.toLowerCase().replace(/['’\-_\s]+/g,"");
 
 // ---------- SHARED HELPERS ----------
 const $=id=>document.getElementById(id);
@@ -675,6 +732,53 @@ function buildParas(){
 }
 $("bPar").onclick=()=>{buildParas();$("sl").scrollTop=0;show("paras")};
 $("sl").onclick=e=>{const r=e.target.closest(".prow");if(r&&r.dataset.p)open(+r.dataset.p)};
+
+// ---------- SURAHS LIST & SEARCH ----------
+function buildSurahs(filter=""){
+  const raw=filter.trim(),q=normSur(raw),isNum=/^\d+$/.test(raw);
+  const last=LS.get();
+  let activeSur=0;
+  if(last){for(let i=0;i<SUR.length;i++)if(SUR[i][1]<=last)activeSur=i+1}
+  let items=SUR.map((s,i)=>({name:s[0],page:s[1],num:i+1}));
+  if(q){
+    if(isNum){
+      const nStr=String(+raw);
+      const exact=items.filter(x=>String(x.num)===nStr);
+      const starts=items.filter(x=>String(x.num)!==nStr&&String(x.num).startsWith(nStr));
+      items=exact.concat(starts);
+    }else{
+      items=items.filter(x=>{
+        const n=normSur(x.name);
+        if(n.includes(q))return true;
+        if(n.startsWith("al")&&n.slice(2).includes(q))return true;
+        const al=SUR_ALIAS[x.num];
+        return al?al.includes(q):false;
+      });
+    }
+  }
+  $("sqClr").hidden=!raw;
+  $("sul").innerHTML=items.length?'<div class="para-list">'+items.map(x=>
+    '<button class="prow'+(x.num===activeSur?" cur":"")+'" data-p="'+x.page+'">'+
+      '<span class="pnum">'+x.num+'</span>'+
+      '<span class="sinfo"><span class="pname">'+x.name+'</span><span class="smeta">'+label(x.page)+'</span></span>'+
+      '<svg class="pchev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>'+
+    '</button>'
+  ).join("")+'</div>':'<div class="sempty">No surah found</div>';
+}
+$("bSur").onclick=()=>{$("sq").value="";buildSurahs("");$("sul").scrollTop=0;show("surahs")};
+$("sq").oninput=e=>{buildSurahs(e.target.value);$("sul").scrollTop=0};
+$("sqClr").onclick=()=>{$("sq").value="";buildSurahs("");$("sul").scrollTop=0;$("sq").focus()};
+$("sq").onkeydown=e=>{
+  if(e.key==="Enter"){
+    const rows=$("sul").querySelectorAll(".prow[data-p]");
+    if(rows.length===1){$("sq").blur();open(+rows[0].dataset.p)}
+    else{$("sq").blur()}
+  }else if(e.key==="Escape"&&$("sq").value){
+    e.preventDefault();e.stopPropagation();
+    $("sq").value="";buildSurahs("");$("sul").scrollTop=0;
+  }
+};
+$("sul").onclick=e=>{const r=e.target.closest(".prow");if(r&&r.dataset.p){$("sq").blur();open(+r.dataset.p)}};
 
 // ---------- BOOT ----------
 home();
