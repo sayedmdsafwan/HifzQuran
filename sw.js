@@ -1,4 +1,4 @@
-const CACHE_NAME = 'hafezi-quran-v2.0.5';
+const CACHE_NAME = 'hafezi-quran-v2.0.6';
 const CORE_ASSETS = [
   './',
   './index.html',
