@@ -1,0 +1,1 @@
+Minimalist offline 15-line Hafezi Quran reader with Para & Surah navigation.

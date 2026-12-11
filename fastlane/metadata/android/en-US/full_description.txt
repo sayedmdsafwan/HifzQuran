@@ -1,0 +1,8 @@
+Hafezi Quran is a lightweight, completely offline 15-line South Asian (Indo-Pak) Hafezi Quran reader designed for distraction-free reading and memorization (Hifz).
+
+Features:
+- 100% offline: all 610 crisp Quran pages are bundled inside the app
+- Fast Para (Juz) and Surah navigation with instant page jump
+- Automatic last-read page memory
+- Smooth horizontal swipe reading experience
+- Zero ads, zero tracking, zero internet permission required
