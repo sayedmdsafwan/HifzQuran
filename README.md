@@ -78,6 +78,8 @@ $env:JAVA_HOME = "C:\Program Files\Android\Android Studio\jbr"
 .\gradlew.bat assembleRelease --no-daemon
 ```
 
+> **For Developers & AI Agents:** See [`AGENTS.md`](./AGENTS.md) for the complete architecture map, `main` vs `gh-pages` branch workflow, 610-page offline bundling notes, unified `SafwanApps` release signing, and verification checklist.
+
 ---
 
 <div align="center">

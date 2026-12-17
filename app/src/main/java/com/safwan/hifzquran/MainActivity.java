@@ -16,6 +16,25 @@ import android.widget.FrameLayout;
 import android.window.OnBackInvokedCallback;
 import android.window.OnBackInvokedDispatcher;
 
+/**
+ * Single-activity Android host for Hafezi Quran (Java 17, minSdk 26, targetSdk 37).
+ *
+ * <p>Architecture & Invariants:
+ * <ul>
+ *   <li><b>100% Offline Mushaf:</b> Loads {@code file:///android_asset/index.html} along with
+ *       all 610 bundled 15-line Quran pages ({@code pages/002.webp}–{@code 611.webp}, packaged
+ *       with {@code noCompress 'webp'} for instant zero-copy decoding).</li>
+ *   <li><b>API 35–37 Edge-to-Edge ({@link Api35Impl}):</b> Renders an emerald brand scrim
+ *       ({@code #0F6B4F}) behind the status bar and margins the WebView cleanly for system bars,
+ *       display cutouts, and the IME keyboard (keeps Para/Page jump centered above the keyboard).</li>
+ *   <li><b>Predictive Back ({@link Api33Impl}):</b> Uses {@code OnBackInvokedDispatcher} on
+ *       Android 13+ with {@code onBackPressed} fallback on API 26–32.</li>
+ * </ul>
+ *
+ * <p>Note: Unlike the other Safwan Apps repos, HifzQuran's live PWA is served from the
+ * {@code gh-pages} branch root ({@code /}), while Android source lives on {@code main}.
+ * See {@code AGENTS.md} for branch mirroring, signing, and release rules.
+ */
 public class MainActivity extends Activity {
     private static final int COLOR_BRAND = 0xFF0F6B4F;
     private static final int COLOR_BG = 0xFFF7F6F2;
@@ -84,6 +103,7 @@ public class MainActivity extends Activity {
         }
     }
 
+    /** Android 13+ (API 33) predictive back registration isolated for older API compatibility. */
     private static final class Api33Impl {
         static Object registerBackCallback(Activity activity, Runnable onBack) {
             OnBackInvokedCallback callback = onBack::run;
@@ -105,6 +125,10 @@ public class MainActivity extends Activity {
         }
     }
 
+    /**
+     * Android 15+ (API 35–37) enforced Edge-to-Edge container: emerald top status scrim
+     * + WebView margins synced to {@code systemBars | displayCutout | ime} insets.
+     */
     private static final class Api35Impl {
         static void setupEdgeToEdgeContent(Activity activity, WebView webView) {
             FrameLayout root = new FrameLayout(activity);
