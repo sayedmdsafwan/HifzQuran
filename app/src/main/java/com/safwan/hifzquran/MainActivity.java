@@ -7,8 +7,11 @@ import android.os.Bundle;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.ViewParent;
 import android.view.WindowInsets;
 import android.view.WindowInsetsController;
+import android.webkit.JavascriptInterface;
+import android.webkit.RenderProcessGoneDetail;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
@@ -27,8 +30,12 @@ import android.window.OnBackInvokedDispatcher;
  *   <li><b>API 35–37 Edge-to-Edge ({@link Api35Impl}):</b> Renders an emerald brand scrim
  *       ({@code #0F6B4F}) behind the status bar and margins the WebView cleanly for system bars,
  *       display cutouts, and the IME keyboard (keeps Para/Page jump centered above the keyboard).</li>
- *   <li><b>Predictive Back ({@link Api33Impl}):</b> Uses {@code OnBackInvokedDispatcher} on
- *       Android 13+ with {@code onBackPressed} fallback on API 26–32.</li>
+ *   <li><b>Predictive Back ({@link Api33Impl}):</b> Dynamically registers {@code OnBackInvokedCallback}
+ *       on Android 13+ only when {@code webView.canGoBack()} is {@code true}, preserving native
+ *       predictive back-to-home animations on the Home screen, with {@code onBackPressed} fallback
+ *       on API 26–32.</li>
+ *   <li><b>Zero-Permission Keep-Screen-On:</b> Exposes {@code AndroidBridge.setKeepScreenOn(boolean)}
+ *       to keep the display awake while reading without requesting any extra permissions.</li>
  * </ul>
  *
  * <p>Note: Unlike the other Safwan Apps repos, HifzQuran's live PWA is served from the
@@ -38,6 +45,7 @@ import android.window.OnBackInvokedDispatcher;
 public class MainActivity extends Activity {
     private static final int COLOR_BRAND = 0xFF0F6B4F;
     private static final int COLOR_BG = 0xFFF7F6F2;
+    private static final String JS_BRIDGE_NAME = "AndroidBridge";
 
     private WebView webView;
     private Object backInvokedCallback;
@@ -49,12 +57,29 @@ public class MainActivity extends Activity {
         webView = new WebView(this);
         webView.setBackgroundColor(COLOR_BG);
         webView.setOverScrollMode(View.OVER_SCROLL_NEVER);
-        webView.setWebViewClient(new WebViewClient());
+        webView.setWebViewClient(new WebViewClient() {
+            @Override
+            public void doUpdateVisitedHistory(WebView view, String url, boolean isReload) {
+                super.doUpdateVisitedHistory(view, url, isReload);
+                updateBackCallback(view != null && view.canGoBack());
+            }
+
+            @Override
+            public boolean onRenderProcessGone(WebView view, RenderProcessGoneDetail detail) {
+                if (view == webView) {
+                    destroyWebView();
+                    recreate();
+                }
+                return true;
+            }
+        });
 
         WebSettings settings = webView.getSettings();
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
         settings.setTextZoom(100);
+
+        webView.addJavascriptInterface(new AndroidBridge(), JS_BRIDGE_NAME);
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM) {
             Api35Impl.setupEdgeToEdgeContent(this, webView);
@@ -63,17 +88,42 @@ public class MainActivity extends Activity {
             applyLegacyStatusBarColor();
         }
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            backInvokedCallback = Api33Impl.registerBackCallback(this, () -> {
-                if (webView != null && webView.canGoBack()) {
-                    webView.goBack();
-                } else {
-                    finish();
-                }
-            });
-        }
-
         webView.loadUrl("file:///android_asset/index.html");
+    }
+
+    private void updateBackCallback(boolean canGoBack) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+            return;
+        }
+        if (canGoBack) {
+            if (backInvokedCallback == null) {
+                backInvokedCallback = Api33Impl.registerBackCallback(this, () -> {
+                    if (webView != null && webView.canGoBack()) {
+                        webView.goBack();
+                    } else {
+                        updateBackCallback(false);
+                        finish();
+                    }
+                });
+            }
+        } else if (backInvokedCallback != null) {
+            Api33Impl.unregisterBackCallback(this, backInvokedCallback);
+            backInvokedCallback = null;
+        }
+    }
+
+    private void destroyWebView() {
+        if (webView != null) {
+            WebView wv = webView;
+            webView = null;
+            wv.stopLoading();
+            wv.removeJavascriptInterface(JS_BRIDGE_NAME);
+            ViewParent parent = wv.getParent();
+            if (parent instanceof ViewGroup) {
+                ((ViewGroup) parent).removeView(wv);
+            }
+            wv.destroy();
+        }
     }
 
     @SuppressWarnings("deprecation")
@@ -85,12 +135,37 @@ public class MainActivity extends Activity {
     }
 
     @Override
-    protected void onDestroy() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && backInvokedCallback != null) {
-            Api33Impl.unregisterBackCallback(this, backInvokedCallback);
-            backInvokedCallback = null;
+    protected void onPause() {
+        if (webView != null) {
+            webView.onPause();
         }
+        super.onPause();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (webView != null) {
+            webView.onResume();
+        }
+    }
+
+    @Override
+    protected void onDestroy() {
+        updateBackCallback(false);
+        destroyWebView();
         super.onDestroy();
+    }
+
+    private final class AndroidBridge {
+        @JavascriptInterface
+        public void setKeepScreenOn(boolean on) {
+            runOnUiThread(() -> {
+                if (webView != null) {
+                    webView.setKeepScreenOn(on);
+                }
+            });
+        }
     }
 
     @Override

@@ -7,13 +7,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Hafezi Quran">
 <meta name="theme-color" content="#0F6B4F">
 <meta name="description" content="Offline Hafezi Quran reader">
 <link rel="manifest" href="manifest.json">
-<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <title>Hafezi Quran</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 72 72'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23147D5B'/%3E%3Cstop offset='.5' stop-color='%230F6B4F'/%3E%3Cstop offset='1' stop-color='%23084633'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='72' height='72' rx='18' fill='url(%23g)'/%3E%3Cpath d='M11,26 C11,23.8 12.8,22.5 15,22.5 C21.5,22.5 30.5,24.2 36,27.5 C41.5,24.2 50.5,22.5 57,22.5 C59.2,22.5 61,23.8 61,26 L61,49 C61,51.2 59.2,52.5 57,52.5 C48.8,52.5 40.5,54.2 36,57.2 C31.5,54.2 23.2,52.5 15,52.5 C12.8,52.5 11,51.2 11,49 Z' fill='%23FAF8F3'/%3E%3Crect x='35.5' y='27.3' width='1' height='29.7' fill='%230F6B4F' fill-opacity='.25'/%3E%3Cpath d='M34.3,55.6 H37.7 V62.8 L36,61.1 L34.3,62.8 Z' fill='%23DFC07C'/%3E%3Cpath d='M36,9.2 Q36.85,12.65 40.3,13.5 Q36.85,14.35 36,17.8 Q35.15,14.35 31.7,13.5 Q35.15,12.65 36,9.2 Z' fill='%23DFC07C'/%3E%3C/svg%3E">
 <style>
@@ -55,7 +56,7 @@ svg{display:block}
 .ibtn:active{transform:scale(.94);background:rgba(22,34,29,.08)}
 
 /* ---------------- HOME ---------------- */
-#home{background:var(--bg);overflow-y:auto;-webkit-overflow-scrolling:touch;align-items:center;padding:24px 20px}
+#home{background:var(--bg);overflow-y:auto;-webkit-overflow-scrolling:touch;align-items:center;padding:calc(24px + env(safe-area-inset-top)) calc(20px + env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom)) calc(20px + env(safe-area-inset-left))}
 .home-shell{width:100%;max-width:400px;margin:auto;display:flex;flex-direction:column;gap:14px}
 .brand-row{display:flex;align-items:center;gap:14px;padding:0 2px 6px}
 .brand-mark{width:48px;height:48px;border-radius:14px;flex:none;background:linear-gradient(145deg,#147D5B,#094A36);display:flex;align-items:center;justify-content:center;box-shadow:0 8px 20px rgba(15,107,79,.22)}
@@ -147,14 +148,14 @@ svg{display:block}
   .zc-pill{display:inline-flex}
   #sd{position:relative;display:block;overflow:auto;scroll-behavior:auto;overscroll-behavior:contain;overflow-anchor:none;cursor:grab;outline:none;background:var(--desk);padding:18px 0 36px}
   #sd.grab{cursor:grabbing}
-  .s{width:var(--pw,100%);aspect-ratio:1000 / 1447;min-height:0;display:flex;justify-content:center;align-items:flex-start;margin:0 auto calc(var(--pw,1000px)*.022);background:#fff;border-radius:4px;box-shadow:0 2px 14px rgba(0,0,0,.07);overflow:hidden}
+  .s{width:var(--pw,100%);aspect-ratio:1000 / 1447;min-height:0;display:flex;justify-content:center;align-items:flex-start;margin:0 auto calc(var(--pw,1000px)*.022);background:#fff;border-radius:4px;box-shadow:0 2px 14px rgba(0,0,0,.07);overflow:hidden;contain:layout paint style}
   .s img{width:100%;height:100%;object-fit:contain}
 }
 
 /* MOBILE ONLY: fast GPU-composited RTL horizontal page swipe */
 @media (pointer:coarse), (max-width:700px){
   #sd{position:relative;overflow:hidden;touch-action:none;background:var(--bg)}
-  .s{position:absolute;inset:0;width:100%;height:100%;min-height:0;margin:0;display:none;align-items:center;justify-content:center;overflow:hidden;background:var(--bg);transition:background-color .14s ease-out}
+  .s{position:absolute;inset:0;width:100%;height:100%;min-height:0;margin:0;display:none;align-items:center;justify-content:center;overflow:hidden;background:var(--bg);transition:background-color .14s ease-out;contain:layout style}
   .s.p-ready{background:#fff}
   .s.m-on{display:flex;will-change:transform}
   .s img{width:115%;max-width:none;max-height:100%;height:auto;object-fit:contain;flex-shrink:0}
@@ -352,26 +353,68 @@ const $=id=>document.getElementById(id);
 const paraOf=p=>{let k=1;for(let i=0;i<30;i++)if(PS[i]<=p)k=i+1;return k};
 const paraLen=k=>(k===30?PN+1:PS[k])-PS[k-1];
 const label=p=>p<PS[0]?"Surah Al-Fatihah":"Para "+paraOf(p)+" · Page "+(p-PS[paraOf(p)-1]+1);
-const isMobile=()=>matchMedia("(pointer:coarse), (max-width:700px)").matches;
+const SUR_IDX=SUR.map((s,i)=>{
+  const num=i+1,name=s[0],page=s[1],norm=normSur(name);
+  return{name,page,num,numStr:String(num),norm,bare:norm.startsWith("al")?norm.slice(2):"",alias:SUR_ALIAS[num]||"",meta:label(page)};
+});
+const mqMobile=matchMedia("(pointer:coarse), (max-width:700px)");
+const mqLand=matchMedia("(orientation:landscape)");
+const isMobile=()=>mqMobile.matches;
 function getPageSrc(p){return "pages/"+String(p).padStart(3,"0")+".webp"}
 
 // ---------- STORAGE ----------
 const LS={
-  get(){try{return +localStorage.getItem("hq_last")||0}catch(e){return 0}},
-  set(p){try{localStorage.setItem("hq_last",p)}catch(e){}}
+  get(){try{const raw=localStorage.getItem("hq_last");if(!raw)return 0;const n=Number(raw);return Number.isInteger(n)&&n>=P0&&n<=PN?n:0}catch(e){return 0}},
+  set(p){const n=Number(p);if(!Number.isInteger(n)||n<P0||n>PN)return;try{localStorage.setItem("hq_last",String(n))}catch(e){}}
 };
 
+// ---------- KEEP SCREEN ON (Native AndroidBridge + PWA Wake Lock) ----------
+let wakeLock=null,wakeWant=false,wakeBusy=false;
+function releaseWakeLock(){
+  const wl=wakeLock;wakeLock=null;
+  if(wl){try{wl.release().catch(()=>{})}catch(e){}}
+}
+async function acquireWakeLock(){
+  if(!wakeWant||wakeLock||wakeBusy||document.visibilityState!=="visible")return;
+  if(window.AndroidBridge||!("wakeLock"in navigator))return;
+  wakeBusy=true;
+  try{
+    const wl=await navigator.wakeLock.request("screen");
+    if(!wakeWant||document.visibilityState!=="visible"){
+      wl.release().catch(()=>{});
+    }else{
+      wakeLock=wl;
+      wl.addEventListener("release",()=>{if(wakeLock===wl)wakeLock=null});
+    }
+  }catch(e){}
+  wakeBusy=false;
+}
+function syncWakeLock(on){
+  wakeWant=!!on;
+  try{window.AndroidBridge?.setKeepScreenOn(wakeWant)}catch(e){}
+  if(wakeWant)acquireWakeLock();
+  else releaseWakeLock();
+}
+
 // ---------- NAVIGATION & HISTORY ----------
+let backPending=false,jumpClosing=false;
 const show=id=>{
+  backPending=false;
   if(id!=="home"&&$("home").classList.contains("on")){
     try{history.pushState({view:id},"")}catch(e){}
   }
   document.querySelectorAll(".v").forEach(v=>v.classList.toggle("on",v.id===id));
+  syncWakeLock(id==="reader");
 };
-function goBack(){if(history.state&&history.state.view)history.back();else home()}
+function goBack(){
+  if(backPending)return;
+  if(history.state&&history.state.view){backPending=true;history.back()}
+  else home();
+}
 
 let jumpTo=0;
 function hideJump(){
+  jumpClosing=false;
   const j=$("jump");
   j.hidden=true;
   j.style.top="";
@@ -379,8 +422,16 @@ function hideJump(){
   const p=jumpTo;jumpTo=0;
   if(p)open(p);
 }
-function closeJump(){if(history.state&&history.state.jump)history.back();else hideJump()}
-window.addEventListener("popstate",()=>{if(!$("jump").hidden)hideJump();else home()});
+function closeJump(){
+  if(jumpClosing||$("jump").hidden)return;
+  if(history.state&&history.state.jump){jumpClosing=true;history.back()}
+  else hideJump();
+}
+window.addEventListener("popstate",()=>{
+  backPending=false;
+  if(!$("jump").hidden)hideJump();
+  else{jumpClosing=false;home()}
+});
 document.addEventListener("keydown",e=>{
   if(e.repeat||e.ctrlKey||e.altKey||e.metaKey)return;
   if(!$("jump").hidden){if(e.key==="Escape"){e.preventDefault();closeJump()}return}
@@ -390,9 +441,10 @@ document.addEventListener("keydown",e=>{
 
 // ---------- HOME ----------
 function home(){
+  backPending=false;jumpClosing=false;
   openSeq++;cancelNeighbors();clearReaderIn();
   cancelAnimationFrame(raf);raf=0;clearTimeout(tm);tm=0;opening=0;
-  sw=null;finishMobileAnim(false);
+  sw=null;finishMobileAnim(false);flushLast();
   const l=LS.get();
   $("bLast").disabled=!l;
   $("lastTxt").textContent=l?label(l):"Nothing read yet";
@@ -404,23 +456,61 @@ document.querySelectorAll("[data-home]").forEach(b=>b.onclick=goBack);
 
 // ---------- SHARED READER + PRIORITIZED LAZY LOADING ----------
 const sd=$("sd"),loaded=new Set();
-let cur=P0,ready=false,raf=0,tm=0,opening=0,openSeq=0,nbRaf=0,nbTm=0,rInTm=0;
+let cur=P0,ready=false,raf=0,tm=0,opening=0,openSeq=0,nbRaf=0,nbTm=0,nbFarTm=0,nbIdle=0,rInTm=0,lsDirty=false;
+function flushLast(){
+  if(lsDirty){lsDirty=false;LS.set(cur)}
+}
+document.addEventListener("visibilitychange",()=>{
+  if(document.visibilityState==="hidden"){
+    flushLast();
+    releaseWakeLock();
+  }else if($("reader").classList.contains("on")){
+    syncWakeLock(true);
+  }
+});
+window.addEventListener("pagehide",()=>{
+  flushLast();
+  releaseWakeLock();
+});
 function build(){
   if(ready)return;ready=true;
   const f=document.createDocumentFragment();
   for(let p=P0;p<=PN;p++){const d=document.createElement("div");d.className="s";d.dataset.p=p;f.appendChild(d)}
   sd.appendChild(f);
 }
-function cancelNeighbors(){cancelAnimationFrame(nbRaf);nbRaf=0;clearTimeout(nbTm);nbTm=0}
+function cancelNeighbors(){
+  cancelAnimationFrame(nbRaf);nbRaf=0;
+  clearTimeout(nbTm);nbTm=0;
+  clearTimeout(nbFarTm);nbFarTm=0;
+  if(nbIdle&&"cancelIdleCallback"in window){cancelIdleCallback(nbIdle);nbIdle=0}
+}
 function clearReaderIn(){clearTimeout(rInTm);rInTm=0;sd.classList.remove("r-in")}
-function stride(){const ch=sd.children;return ch.length>1?ch[1].offsetTop-ch[0].offsetTop:ch[0].offsetHeight}
-function vis(){const s=stride()||1,t=sd.scrollTop,b=t+sd.clientHeight;return[Math.max(P0,Math.min(PN,P0+Math.floor(t/s))),Math.max(P0,Math.min(PN,P0+Math.floor(b/s)))]}
+function stride(){
+  const ch=sd.children;
+  if(!ch.length)return 0;
+  return ch.length>1?ch[1].offsetTop-ch[0].offsetTop:ch[0].offsetHeight;
+}
+function vis(){
+  const ch=sd.children;
+  if(!ch.length)return[cur,cur];
+  const base=ch[0].offsetTop,s=stride()||1,t=Math.max(0,sd.scrollTop-base),b=Math.max(0,sd.scrollTop+sd.clientHeight-base);
+  return[Math.max(P0,Math.min(PN,P0+Math.floor(t/s))),Math.max(P0,Math.min(PN,P0+Math.floor(b/s)))];
+}
 function mountPage(p,high){
-  if(p<P0||p>PN)return{img:null,ready:Promise.resolve()};
+  if(!Number.isInteger(p)||p<P0||p>PN)return{img:null,ready:Promise.resolve()};
   build();
   const d=sd.children[p-P0];
+  if(!d)return{img:null,ready:Promise.resolve()};
   const existing=d.firstElementChild;
-  if(existing)return{img:existing,ready:existing._ready||Promise.resolve()};
+  if(existing){
+    if(!existing._failed&&!(existing.complete&&existing.naturalWidth===0)){
+      return{img:existing,ready:existing._ready||Promise.resolve()};
+    }
+    existing.onload=existing.onerror=null;
+    d.replaceChildren();
+    d.classList.remove("p-ready");
+    loaded.delete(p);
+  }
   const i=new Image();
   i.decoding="async";i.loading="eager";i.draggable=false;i.alt="Quran page "+p;
   try{i.fetchPriority=high?"high":"low"}catch(e){}
@@ -430,33 +520,48 @@ function mountPage(p,high){
     i._ready=Promise.resolve();
   }else{
     i.classList.add("p-load");
+    const onFail=()=>{
+      if(i.parentNode!==d)return;
+      i._failed=true;
+      d.classList.remove("p-ready");
+      i.classList.remove("p-in");
+    };
     const reveal=()=>{
       if(i.parentNode!==d)return;
+      if(i.naturalWidth===0){onFail();return}
+      i._failed=false;
       d.classList.add("p-ready");
       i.classList.add("p-in");
     };
-    i._ready=(i.decode?i.decode().catch(()=>{}):new Promise(res=>{i.onload=i.onerror=res})).then(reveal);
-    i.onload=i.onerror=reveal;
+    if(i.decode){
+      i._ready=i.decode().then(reveal,onFail);
+    }else{
+      i._ready=new Promise(res=>{
+        i.onload=()=>{reveal();res()};
+        i.onerror=()=>{onFail();res()};
+      });
+    }
   }
   d.appendChild(i);
   loaded.add(p);
   return{img:i,ready:i._ready};
 }
-function prewarmPage(p){if(p>=P0&&p<=PN)mountPage(p,true)}
+function prewarmPage(p){if(Number.isInteger(p)&&p>=P0&&p<=PN)mountPage(p,true)}
 function fill(c,mode){
   cancelNeighbors();
+  const mobile=isMobile();
   let lo=c,hi=c;
-  if(!isMobile()){const v=vis();lo=v[0];hi=v[1]}
+  if(!mobile){const v=vis();lo=v[0];hi=v[1]}
   let targetReady=Promise.resolve();
   for(let p=lo;p<=hi;p++){
     const m=mountPage(p,true);
     if(p===c)targetReady=m.ready;
   }
   const near=[],far=[];
-  if(isMobile()){
+  if(mobile){
     if(c+1<=PN)near.push(c+1);
     if(c-1>=P0)near.push(c-1);
-    for(const p of[c+2,c-2,c+3,c-3])if(p>=P0&&p<=PN)far.push(p);
+    for(const p of[c+2,c-2])if(p>=P0&&p<=PN)far.push(p);
   }else{
     if(lo-1>=P0)near.push(lo-1);
     if(hi+1<=PN)near.push(hi+1);
@@ -464,23 +569,30 @@ function fill(c,mode){
   }
   const loadNearThenFar=()=>{
     near.forEach(p=>mountPage(p,false));
-    if(far.length){
-      nbRaf=requestAnimationFrame(()=>{nbRaf=0;far.forEach(p=>mountPage(p,false))});
+    if(!far.length)return;
+    const runFar=()=>{nbRaf=0;nbIdle=0;nbFarTm=0;far.forEach(p=>mountPage(p,false))};
+    if(mobile){
+      if("requestIdleCallback"in window)nbIdle=requestIdleCallback(runFar,{timeout:120});
+      else nbFarTm=setTimeout(runFar,120);
+    }else{
+      nbRaf=requestAnimationFrame(runFar);
     }
   };
   if(mode==="jump"){
     const seq=openSeq;
     Promise.race([targetReady,new Promise(r=>{nbTm=setTimeout(r,120)})]).then(()=>{
-      nbTm=0;
+      clearTimeout(nbTm);nbTm=0;
       if(seq===openSeq&&$("reader").classList.contains("on"))loadNearThenFar();
     });
   }else{
     loadNearThenFar();
   }
   for(const p of[...loaded]){
-    if((p<lo-5||p>hi+5)&&p!==c){
+    if((p<lo-3||p>hi+3)&&p!==c){
       const d=sd.children[p-P0];
-      if(!mShown.includes(d)){
+      if(d&&!mShown.includes(d)){
+        const img=d.firstElementChild;
+        if(img){img.onload=img.onerror=null}
         d.replaceChildren();
         d.classList.remove("p-ready");
         loaded.delete(p);
@@ -489,10 +601,12 @@ function fill(c,mode){
   }
 }
 function currentDesktopPage(){
+  const ch=sd.children;
+  if(!ch.length)return cur;
   const mid=sd.scrollTop+sd.clientHeight/2;
-  let lo=0,hi=sd.children.length-1;
+  let lo=0,hi=ch.length-1;
   while(lo<hi){
-    const m=(lo+hi)>>1,el=sd.children[m];
+    const m=(lo+hi)>>1,el=ch[m];
     if(el.offsetTop+el.offsetHeight/2<mid)lo=m+1;else hi=m;
   }
   return P0+lo;
@@ -500,17 +614,25 @@ function currentDesktopPage(){
 function visiblePage(){
   return isMobile()?cur:currentDesktopPage();
 }
-function upd(p){if(p<P0||p>PN)return;cur=p;$("ttlText").textContent=label(p);LS.set(p)}
+function upd(p){if(!Number.isInteger(p)||p<P0||p>PN)return;cur=p;$("ttlText").textContent=label(p);lsDirty=false;LS.set(p)}
 
 // ---------- MOBILE FAST GPU-COMPOSITED RTL SWIPE ----------
 let mShown=[],mAnim=null,sw=null,lastTouch=0;
 function finishMobileAnim(restage){
   if(!mAnim)return;
-  clearTimeout(mAnim.t);
-  mAnim.main.removeEventListener("transitionend",mAnim.end);
-  mAnim.els.forEach(el=>{el.style.transition=""});
-  mAnim=null;
-  if(restage&&isMobile())stageMobile(cur);
+  const a=mAnim;mAnim=null;
+  clearTimeout(a.t);
+  a.main.removeEventListener("transitionend",a.end);
+  a.els.forEach(el=>{el.style.transition=""});
+  if(a.page){
+    flushLast();
+    if(restage&&isMobile()){
+      stageMobile(cur);
+      fill(cur);
+    }
+  }else if(restage&&isMobile()){
+    stageMobile(cur);
+  }
 }
 function clearMobileStyles(){
   finishMobileAnim(false);
@@ -532,17 +654,18 @@ function stageMobile(p){
 }
 function beginDrag(x,y,id){
   if(!isMobile()||!$("reader").classList.contains("on")||!$("jump").hidden)return;
+  if(sw)endDragMobile(true);
   clearReaderIn();
   finishMobileAnim(true);
   if(!mShown.length)stageMobile(cur);
-  sw={id,x0:x,y0:y,x,dx:0,vx:0,t:performance.now(),w:sd.clientWidth||window.innerWidth||1,lock:"",prev:cur>P0?sd.children[cur-1-P0]:null,curr:sd.children[cur-P0],next:cur<PN?sd.children[cur+1-P0]:null};
+  sw={id,x0:x,y0:y,x,dx:0,vx:0,t:performance.now(),w:sd.clientWidth||window.innerWidth||1,lock:"",side:0,prev:cur>P0?sd.children[cur-1-P0]:null,curr:sd.children[cur-P0],next:cur<PN?sd.children[cur+1-P0]:null};
 }
 function moveDrag(x,y,e){
   if(!sw||sw.lock==="v")return;
   const rawDx=x-sw.x0,rawDy=y-sw.y0;
   if(!sw.lock){
     if(Math.abs(rawDx)<7&&Math.abs(rawDy)<7)return;
-    const land=matchMedia("(orientation:landscape)").matches;
+    const land=mqLand.matches;
     if(Math.abs(rawDy)>Math.abs(rawDx)*(land?1.1:2.2)){sw.lock="v";return}
     sw.lock="h";
   }
@@ -559,8 +682,19 @@ function moveDrag(x,y,e){
   else if(dx<-sw.w)dx=-sw.w;
   sw.dx=dx;
   sw.curr.style.transform="translate3d("+dx+"px,0,0)";
-  if(sw.next)sw.next.style.transform=dx>0?"translate3d("+(dx-sw.w)+"px,0,0)":"translate3d(-100%,0,0)";
-  if(sw.prev)sw.prev.style.transform=dx<0?"translate3d("+(dx+sw.w)+"px,0,0)":"translate3d(100%,0,0)";
+  if(dx>0){
+    if(sw.side===-1&&sw.prev)sw.prev.style.transform="translate3d(100%,0,0)";
+    sw.side=1;
+    if(sw.next)sw.next.style.transform="translate3d("+(dx-sw.w)+"px,0,0)";
+  }else if(dx<0){
+    if(sw.side===1&&sw.next)sw.next.style.transform="translate3d(-100%,0,0)";
+    sw.side=-1;
+    if(sw.prev)sw.prev.style.transform="translate3d("+(dx+sw.w)+"px,0,0)";
+  }else{
+    if(sw.side===1&&sw.next)sw.next.style.transform="translate3d(-100%,0,0)";
+    else if(sw.side===-1&&sw.prev)sw.prev.style.transform="translate3d(100%,0,0)";
+    sw.side=0;
+  }
 }
 function endDragMobile(canceled){
   if(!sw)return;
@@ -574,17 +708,25 @@ function endDragMobile(canceled){
   const commit=!canceled&&!!target&&(velOk||distOk);
   if(!commit&&Math.abs(dx)<1){stageMobile(cur);return}
   const rem=commit?Math.max(0,s.w-Math.abs(dx)):Math.abs(dx);
-  const dur=Math.round(Math.max(85,Math.min(155,rem/Math.max(Math.abs(vx)*1.15,s.w/150))));
-  const tr="transform "+dur+"ms cubic-bezier(.2,.9,.3,1)";
-  void s.curr.offsetWidth;
-  const els=target?[s.curr,target]:[s.curr];
-  els.forEach(el=>{el.style.transition=tr});
-  if(commit){
+  if(commit&&rem<1){
     const nextPage=cur+dir;
     upd(nextPage);
+    stageMobile(nextPage);
     fill(nextPage);
+    return;
+  }
+  const dur=Math.round(Math.max(85,Math.min(155,rem/Math.max(Math.abs(vx)*1.15,s.w/150))));
+  const tr="transform "+dur+"ms cubic-bezier(.2,.9,.3,1)";
+  const els=target?[s.curr,target]:[s.curr];
+  els.forEach(el=>{el.style.transition=tr});
+  let pendingPage=0;
+  if(commit){
+    pendingPage=cur+dir;
     s.curr.style.transform=dir>0?"translate3d(100%,0,0)":"translate3d(-100%,0,0)";
     target.style.transform="translate3d(0,0,0)";
+    cur=pendingPage;
+    lsDirty=true;
+    $("ttlText").textContent=label(pendingPage);
   }else{
     s.curr.style.transform="translate3d(0,0,0)";
     if(s.next)s.next.style.transform="translate3d(-100%,0,0)";
@@ -593,7 +735,7 @@ function endDragMobile(canceled){
   const main=commit?target:s.curr;
   const onEnd=e=>{if(e&&(e.target!==main||e.propertyName!=="transform"))return;finishMobileAnim(true)};
   main.addEventListener("transitionend",onEnd);
-  mAnim={els,main,end:onEnd,t:setTimeout(()=>finishMobileAnim(true),dur+40)};
+  mAnim={els,main,end:onEnd,page:pendingPage,t:setTimeout(()=>finishMobileAnim(true),dur+40)};
 }
 sd.addEventListener("touchstart",e=>{
   if(e.touches.length===1){lastTouch=performance.now();beginDrag(e.touches[0].clientX,e.touches[0].clientY,e.touches[0].identifier)}
@@ -611,6 +753,8 @@ sd.addEventListener("touchend",e=>{
 sd.addEventListener("touchcancel",()=>{if(sw)endDragMobile(true)},{passive:true});
 
 function open(p){
+  p=Math.trunc(Number(p));
+  if(!Number.isFinite(p))p=P0;
   p=Math.max(P0,Math.min(PN,p));
   const seq=++openSeq;
   cancelNeighbors();
@@ -619,20 +763,23 @@ function open(p){
   const commit=()=>{
     if(seq!==openSeq)return;
     cancelAnimationFrame(raf);raf=0;clearTimeout(tm);tm=0;opening=1;
+    const hadRIn=sd.classList.contains("r-in");
     sw=null;finishMobileAnim(false);clearReaderIn();
     show("reader");
     if(!isMobile()&&mShown.length)clearMobileStyles();
     if(!isMobile())applyZoom();
     cur=p;upd(p);
-    void sd.offsetWidth;
+    if(hadRIn)void sd.offsetWidth;
     sd.classList.add("r-in");
     rInTm=setTimeout(clearReaderIn,200);
     if(isMobile()){
+      const currEl=sd.children[p-P0];
+      if(currEl)currEl.scrollTop=0;
       stageMobile(p);fill(p,"jump");opening=0;
       return;
     }
     const target=sd.children[p-P0];
-    sd.scrollTop=target.offsetTop;
+    if(target)sd.scrollTop=target.offsetTop;
     fill(p,"jump");
     requestAnimationFrame(()=>{if(seq===openSeq)opening=0});
   };
@@ -666,14 +813,25 @@ function applyZoom(){sd.style.setProperty("--pw",Math.round(Math.min(1000,sd.cli
 function setZoom(nz,ax,ay){
   nz=Math.max(ZMIN,Math.min(ZMAX,nz));if(Math.abs(nz-zoom)<1e-4)return;
   if(ax==null){ax=sd.clientWidth/2;ay=sd.clientHeight/2}
-  const fx=(sd.scrollLeft+ax)/sd.scrollWidth,fy=(sd.scrollTop+ay)/sd.scrollHeight;
+  const fx=(sd.scrollLeft+ax)/(sd.scrollWidth||1),fy=(sd.scrollTop+ay)/(sd.scrollHeight||1);
   zoom=nz;try{localStorage.setItem("hq_zoom",zoom)}catch(e){}
   applyZoom();
   sd.scrollLeft=fx*sd.scrollWidth-ax;sd.scrollTop=fy*sd.scrollHeight-ay;
   const p=currentDesktopPage();fill(p);upd(p);
 }
 function zoomStep(d){const z=d>0?ZSTEPS.find(v=>v>zoom+.001):[...ZSTEPS].reverse().find(v=>v<zoom-.001);setZoom(z||(d>0?ZMAX:ZMIN))}
-function goPage(d){const s=stride(),i=Math.floor((sd.scrollTop+2)/s),off=sd.scrollTop-i*s;let n=d>0?i+1:(off>4?i:i-1);n=Math.max(0,Math.min(sd.children.length-1,n));sd.scrollTop=n*s;fill(P0+n)}
+function goPage(d){
+  const ch=sd.children;
+  if(!ch.length)return;
+  const base=ch[0].offsetTop,s=stride()||1;
+  const rel=Math.max(0,sd.scrollTop-base);
+  const i=Math.max(0,Math.min(ch.length-1,Math.floor((rel+2)/s)));
+  const off=sd.scrollTop-ch[i].offsetTop;
+  let n=d>0?i+1:(off>4?i:i-1);
+  n=Math.max(0,Math.min(ch.length-1,n));
+  sd.scrollTop=ch[n].offsetTop;
+  fill(P0+n);
+}
 $("zO").onclick=()=>zoomStep(-1);$("zI").onclick=()=>zoomStep(1);$("zv").onclick=()=>setZoom(1);
 document.addEventListener("wheel",e=>{if(!e.ctrlKey||!readerOn())return;e.preventDefault();const r=sd.getBoundingClientRect();const ax=Math.max(0,Math.min(r.width,e.clientX-r.left)),ay=Math.max(0,Math.min(r.height,e.clientY-r.top));setZoom(zoom*Math.exp(-e.deltaY*(e.deltaMode?.05:.0025)),ax,ay)},{passive:false});
 document.addEventListener("keydown",e=>{if(!readerOn())return;const k=e.key,mod=e.ctrlKey||e.metaKey;
@@ -705,9 +863,17 @@ window.addEventListener("resize",()=>{
   const m=isMobile(),switched=m!==wasMobile;wasMobile=m;
   if(!m&&switched){sw=null;clearMobileStyles()}
   if(!$("reader").classList.contains("on"))return;
-  if(m){sw=null;finishMobileAnim(false);stageMobile(cur)}
-  else{
+  if(m){
+    sw=null;
+    const hadPage=!!(mAnim&&mAnim.page);
+    finishMobileAnim(false);
+    stageMobile(cur);
+    if(hadPage)fill(cur);
+  }else{
     const keep=cur;
+    const oldH=sd.scrollHeight||1;
+    const oldTop=sd.scrollTop;
+    const fy=!switched?(oldTop+sd.clientHeight/2)/oldH:0;
     applyZoom();
     if(switched&&sd.children[keep-P0]){
       opening=1;
@@ -715,7 +881,14 @@ window.addEventListener("resize",()=>{
       fill(keep);upd(keep);
       requestAnimationFrame(()=>{opening=0});
     }else{
-      fill(currentDesktopPage());
+      if(oldTop>0&&sd.scrollHeight!==oldH){
+        opening=1;
+        sd.scrollTop=Math.max(0,fy*sd.scrollHeight-sd.clientHeight/2);
+        requestAnimationFrame(()=>{opening=0});
+      }
+      const p=currentDesktopPage();
+      fill(p);
+      if(p!==cur&&p>=P0&&p<=PN){cur=p;$("ttlText").textContent=label(p)}
     }
   }
 });
@@ -777,6 +950,7 @@ jPara.onfocus=()=>jPara.select();
 jPage.onfocus=()=>jPage.select();
 
 function showJump(fromReader){
+  jumpClosing=false;
   jErr.textContent="";
   jPara.value="";
   jPage.value="";
@@ -788,6 +962,7 @@ function showJump(fromReader){
   requestAnimationFrame(syncJumpVp);
 }
 function submitJump(){
+  if(jumpClosing)return;
   const k=+jPara.value,v=jPage.value.trim(),n=+v,lo=k===1?0:1;
   if(!(Number.isInteger(k)&&k>=1&&k<=30)){jErr.textContent="Enter a para number from 1 to 30";return}
   if(v===""||!(Number.isInteger(n)&&n>=lo&&n<=paraLen(k))){jErr.textContent="Enter a page from "+lo+" to "+paraLen(k)+" for Para "+k;return}
@@ -818,29 +993,26 @@ function buildSurahs(filter=""){
   const raw=filter.trim(),q=normSur(raw),isNum=/^\d+$/.test(raw);
   const last=LS.get();
   let activeSur=0;
-  if(last){for(let i=0;i<SUR.length;i++)if(SUR[i][1]<=last)activeSur=i+1}
-  let items=SUR.map((s,i)=>({name:s[0],page:s[1],num:i+1}));
+  if(last){for(let i=0;i<SUR_IDX.length;i++)if(SUR_IDX[i].page<=last)activeSur=i+1}
+  let items=SUR_IDX;
   if(q){
     if(isNum){
       const nStr=String(+raw);
-      const exact=items.filter(x=>String(x.num)===nStr);
-      const starts=items.filter(x=>String(x.num)!==nStr&&String(x.num).startsWith(nStr));
+      const exact=[],starts=[];
+      for(const x of SUR_IDX){
+        if(x.numStr===nStr)exact.push(x);
+        else if(x.numStr.startsWith(nStr))starts.push(x);
+      }
       items=exact.concat(starts);
     }else{
-      items=items.filter(x=>{
-        const n=normSur(x.name);
-        if(n.includes(q))return true;
-        if(n.startsWith("al")&&n.slice(2).includes(q))return true;
-        const al=SUR_ALIAS[x.num];
-        return al?al.includes(q):false;
-      });
+      items=SUR_IDX.filter(x=>x.norm.includes(q)||(x.bare&&x.bare.includes(q))||(x.alias&&x.alias.includes(q)));
     }
   }
   $("sqClr").hidden=!raw;
   $("sul").innerHTML=items.length?'<div class="para-list">'+items.map(x=>
     '<button class="prow'+(x.num===activeSur?" cur":"")+'" data-p="'+x.page+'">'+
       '<span class="pnum">'+x.num+'</span>'+
-      '<span class="sinfo"><span class="pname">'+x.name+'</span><span class="smeta">'+label(x.page)+'</span></span>'+
+      '<span class="sinfo"><span class="pname">'+x.name+'</span><span class="smeta">'+x.meta+'</span></span>'+
       '<svg class="pchev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>'+
     '</button>'
   ).join("")+'</div>':'<div class="sempty">No surah found</div>';
@@ -878,7 +1050,7 @@ else setTimeout(prebuild,60);
     }
     #pwa-install-close:active { background: rgba(255,255,255,0.14) !important; }
   </style>
-  <div id="pwa-install-wrap" style="display:none;position:fixed;left:50%;bottom:calc(12px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:2147483647;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;pointer-events:none;flex-direction:column;align-items:center;gap:6px;max-width:calc(100vw - 24px);">
+  <div id="pwa-install-wrap" style="display:none;position:fixed;left:50%;bottom:calc(12px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:15;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;pointer-events:none;flex-direction:column;align-items:center;gap:6px;max-width:calc(100vw - 24px);">
     <div id="pwa-ios-tip" style="display:none;pointer-events:auto;background:rgba(17,24,39,0.94);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#F9FAFB;border:1px solid rgba(255,255,255,0.14);border-radius:12px;padding:7px 10px;font-size:11.5px;line-height:1.35;box-shadow:0 8px 24px rgba(0,0,0,0.32);align-items:center;gap:6px;white-space:nowrap;">
       <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#60A5FA" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:block;flex-shrink:0;" aria-hidden="true"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
       <span id="pwa-tip-text">Tap <strong>Share</strong> &rarr; <strong>Add to Home Screen</strong></span>

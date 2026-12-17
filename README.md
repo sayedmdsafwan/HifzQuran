@@ -16,7 +16,7 @@
   <img alt="Open Web Reader (iPhone & Android)" src="https://img.shields.io/badge/%F0%9F%8C%90%20Open%20Web%20App%20(iPhone%20%26%20Android)-0F6B4F?style=for-the-badge" height="42">
 </a>
 &nbsp;&nbsp;
-<a href="https://github.com/sayedmdsafwan/HifzQuran/releases/latest/download/HifzQuran-v2.0.7.apk">
+<a href="https://github.com/sayedmdsafwan/HifzQuran/releases/latest/download/HifzQuran-v2.0.8.apk">
   <img alt="Download Android APK" src="https://img.shields.io/badge/%E2%AC%87%20Download%20APK-147D5B?style=for-the-badge&logo=android&logoColor=white" height="42">
 </a>
 
@@ -33,13 +33,13 @@ An offline-first **Hafezi Quran** (`com.safwan.hifzquran`) Android application a
 ## ✨ Features
 
 - **100% Offline Android App** — All 610 Quran page assets (`pages/002.webp`–`611.webp`) are bundled locally inside the APK (`noCompress 'webp'`), requiring no internet connection.
-- **Minimalist Reader UI** — Clean emerald-and-alabaster interface designed strictly around distraction-free reading with keep-screen-on support while reading.
-- **Clean Mobile Right-Left Swipe & Desktop PDF View** — Fast GPU-composited horizontal RTL swipe (`translate3d`) on mobile supporting rapid consecutive swipes with clearer zoomed Arabic pages, and continuous vertical reading with mouse/keyboard zoom (`Ctrl +/-/0`, `Ctrl+wheel`, drag-to-pan) on desktop.
+- **Minimalist Reader UI** — Clean emerald-and-alabaster interface designed strictly around distraction-free reading with automatic Keep-Screen-On while reading (zero-permission native Android bridge + Web Wake Lock in the PWA).
+- **Clean Mobile Right-Left Swipe & Desktop PDF View** — Ultra-smooth GPU-composited horizontal RTL swipe (`translate3d`) on mobile with zero-reflow transition starts, deferred post-swipe prefetching, idle neighbor preloading, and tighter memory eviction, plus continuous vertical reading with mouse/keyboard zoom (`Ctrl +/-/0`, `Ctrl+wheel`, drag-to-pan) on desktop.
 - **Compact Keyboard-Aware Para & Page Jump** — Non-scrollable, centered Para (1–30) and Page lookup accessible from both Home and the centered Reader `Para # · Page #` pill; always focuses Para first, auto-advances to Page, and stays cleanly centered above the mobile keyboard.
 - **Fast Prioritized Surah, Para & Page Navigation** — Fast search across all 114 Surahs and 30 Paras with instant target-first page loading, idle slot pre-building, and smooth alabaster-to-page transitions.
 - **Last Read Page Memory** — Automatically remembers your last read page and highlights your current Para and Surah.
 - **High-Resolution Supersampled Splash & App Icons** — Ultra-sharp 4×/8× linear-light supersampled splash screen (`ic_splash_logo`), adaptive foreground, monochrome (Android 13+), PWA, and legacy launcher icons featuring an open Mushaf silhouette in deep emerald `#0F6B4F`.
-- **Installable Offline PWA** — Works directly from GitHub Pages with offline Service Worker caching and Home Screen install support for both iPhone and Android.
+- **Installable Offline PWA** — Works directly from GitHub Pages with split app-shell and persistent page Service Worker caches (so previously read pages survive app updates), full orientation support, and Home Screen install support for both iPhone and Android.
 
 ---
 
@@ -53,7 +53,7 @@ Browse all apps on the **[Safwan Apps Homepage](https://sayedmdsafwan.github.io/
 - **iPhone / iPad (Safari):** Open the link, tap **Share → Add to Home Screen** — pages cache automatically as you read for smooth offline access.
 
 ### Option 2: Native Android APK (All 610 Pages Bundled Offline)
-1. Download the [latest signed release APK](https://github.com/sayedmdsafwan/HifzQuran/releases/latest/download/HifzQuran-v2.0.7.apk) (or visit [All Releases](https://github.com/sayedmdsafwan/HifzQuran/releases)).
+1. Download the [latest signed release APK](https://github.com/sayedmdsafwan/HifzQuran/releases/latest/download/HifzQuran-v2.0.8.apk) (or visit [All Releases](https://github.com/sayedmdsafwan/HifzQuran/releases)).
 2. Install it on your Android device (enable *Install unknown apps* if prompted).
 
 ---
@@ -64,7 +64,7 @@ Browse all apps on the **[Safwan Apps Homepage](https://sayedmdsafwan.github.io/
 | --- | --- |
 | **App Name** | Hafezi Quran |
 | **Package ID** | `com.safwan.hifzquran` |
-| **Version** | `2.0.7` (`versionCode 13`) |
+| **Version** | `2.0.8` (`versionCode 14`) |
 | **Min SDK** | Android 8.0 (API 26) |
 | **Target SDK** | Android 17 (API 37) |
 

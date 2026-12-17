@@ -16,7 +16,7 @@ Hafezi Quran (`com.safwan.hifzquran`) is a **100% offline** minimalist 15-line S
 - **Branch Split (CRITICAL DIFFERENCE FROM OTHER SAFWAN APPS):**
   - `main` branch holds the Android project (`app/src/main/assets/`).
   - `gh-pages` branch root (`/`) hosts the live GitHub Pages PWA (`index.html`, `sw.js`, `manifest.webmanifest`, `pages/`).
-  - On the PWA, pages are cached on-demand by the Service Worker as the user reads (rather than pre-caching all 610 pages upfront).
+  - On the PWA, pages are cached on-demand by the Service Worker in a persistent page cache (`hafezi-quran-pages-v1`, separate from `APP_CACHE`) so offline-cached pages survive app-shell updates.
 - **Locked-In Reader UX:**
   - Mobile: GPU-composited horizontal RTL swipe (`translate3d`).
   - Desktop: Continuous vertical PDF-style scroll with `Ctrl +/-/0`, `Ctrl+wheel`, and drag-to-pan.
@@ -30,11 +30,11 @@ Hafezi Quran (`com.safwan.hifzquran`) is a **100% offline** minimalist 15-line S
 
 | Path / Branch | Role |
 | :--- | :--- |
-| `main`: `app/src/main/java/com/safwan/hifzquran/MainActivity.java` | Edge-to-Edge WebView host (`#0F6B4F` scrim), API 33+ predictive back |
+| `main`: `app/src/main/java/com/safwan/hifzquran/MainActivity.java` | Edge-to-Edge WebView host (`#0F6B4F` scrim), dynamic API 33+ predictive back, `onRenderProcessGone` recovery, zero-permission `AndroidBridge.setKeepScreenOn` |
 | `main`: `app/src/main/assets/index.html` | Offline Mushaf reader UI & navigation logic bundled in APK |
 | `main`: `app/src/main/assets/pages/*.webp` | 610 bundled 15-line Hafezi Quran pages (`002.webp`–`611.webp`) |
 | `main`: `app/build.gradle` | SDK levels, `noCompress 'webp'`, versionCode/versionName, release signing |
-| `gh-pages`: `/index.html`, `/sw.js`, `/manifest.webmanifest` | Live GitHub Pages PWA (must mirror UI updates from `main` and bump `CACHE_NAME` in `sw.js`) |
+| `gh-pages`: `/index.html`, `/sw.js`, `/manifest.json` | Live GitHub Pages PWA (must mirror UI updates from `main` and bump `APP_CACHE` in `sw.js`, keeping `PAGES_CACHE` persistent) |
 
 ---
 
@@ -70,4 +70,4 @@ gh api repos/sayedmdsafwan/HifzQuran/pages --jq "{status, html_url}"
 **Release & Hub Sync Rules:**
 1. Bump `versionCode` (+1) and `versionName` incrementally in `app/build.gradle` only when shipping an APK release.
 2. Upload signed APK to GitHub Releases as `HifzQuran-v<versionName>.apk` (and update `fallbackVersion` / `fallbackApkUrl` in `sayedmdsafwan.github.io/app.js` + `HifzQuran/README.md`).
-3. If reader UI changed, mirror the update onto `gh-pages`, bump `CACHE_NAME` in `gh-pages/sw.js`, push `gh-pages`, and visually verify the live PWA & Safwan Apps Hub.
+3. If reader UI changed, mirror the update onto `gh-pages`, bump `APP_CACHE` in `gh-pages/sw.js` (leaving `PAGES_CACHE` intact), push `gh-pages`, and visually verify the live PWA & Safwan Apps Hub.
